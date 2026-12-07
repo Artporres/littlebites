@@ -4,6 +4,8 @@ A private, mobile-first PWA for Arturo and Ainhoa to share one baby feeding
 diary: foods tried, meals planned, recipes saved and everything actually eaten.
 Interface in **Spanish and English**, switchable at any time.
 
+Live at **<https://artporres.github.io/littlebites/>**, rebuilt on every push to `main`.
+
 - **Home** — today's meals by type, feeding overview, upcoming meals, quick actions
 - **Foods** — catalog of 72 starter foods + your own, introduction status, consumptions, reactions
 - **Planner** — weekly calendar, plan vs. actual, copy / move meals
@@ -27,11 +29,17 @@ every change shows up on the other device through Supabase realtime.
    `supabase/02_seed_and_rpc.sql`. Re-running any of them is safe.)
 3. In **Authentication → Providers → Email**, make sure email sign-up is enabled.
 4. In **Authentication → URL Configuration**, set **Site URL** to the address the
-   app is actually served from — `http://localhost:5178` while developing. This is
-   where the confirmation link in the sign-up email sends you; the default
-   (`http://localhost:3000`) would land on a dead page. When you deploy, put the
-   real address there and add `http://localhost:5178` to **Redirect URLs** so both
-   keep working.
+   app is actually served from. That is where the confirmation link in the sign-up
+   email sends you, and the default (`http://localhost:3000`) would land on a dead
+   page. This project uses:
+
+   | Field | Value |
+   |---|---|
+   | **Site URL** | `https://artporres.github.io/littlebites/` |
+   | **Redirect URLs** | `https://artporres.github.io/littlebites/**`<br>`http://localhost:5178/**` |
+
+   Keeping localhost in **Redirect URLs** is what lets you develop against the
+   same project without breaking the links in the real sign-up emails.
 
 The family takes exactly two accounts: the first creates it, the second joins it,
 and every later sign-up is refused. See *Closing the family* below.
@@ -43,10 +51,17 @@ Copy `.env.example` to `.env` and fill in the two values from
 
 ```
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
 ```
 
-Only the **anon public** key goes here. Never the service role key.
+Only the **publishable** key goes here — newer projects call it that and it
+starts with `sb_publishable_`; older ones show a long `eyJ…` **anon public** key
+instead, and either works. Never the secret or service-role key: this value is
+compiled into the JavaScript bundle, where anyone can read it. Row level security
+is what keeps the data private, not the key.
+
+`.env` is gitignored. The deployed build gets the same two values from repository
+secrets — see *Build and deploy* below.
 
 ## 3. Check the connection
 
@@ -54,7 +69,7 @@ Only the **anon public** key goes here. Never the service role key.
 npm run check
 ```
 
-It uses the anon key, exactly like the app: it confirms the project answers,
+It uses the publishable key, exactly like the app: it confirms the project answers,
 that all eleven tables exist, that row level security really is blocking
 anonymous reads, that `ensure_profile()` is installed and that the `media`
 bucket is there. Each line tells you what to fix if it fails.
@@ -80,13 +95,40 @@ npm run build     # outputs dist/
 npm run preview   # serve the production build locally
 ```
 
-`dist/` is a static site — Netlify, Vercel, Cloudflare Pages or any static host
-will do. Add a rewrite of all paths to `/index.html` so the client-side routes
-work on refresh.
+### GitHub Pages — what this repo does
 
-Once it is served over HTTPS, open it on each phone and use the browser's
-**Add to home screen**: it installs as a standalone app and keeps working
-offline for everything already cached.
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site
+and publishes it to <https://artporres.github.io/littlebites/>. Two details make
+a single-page app work from a repository subpath:
+
+- **Base path.** `vite.config.ts` sets `base` to `/littlebites/` in production and
+  `/` in development, and everything derives from it: the asset URLs, the
+  router's `basename` (`src/App.tsx`), and the PWA manifest's `id`, `start_url`
+  and `scope`. An asset referenced from code must go through
+  `import.meta.env.BASE_URL` — a bare `/icon.svg` ignores the base and 404s.
+- **Deep links.** Pages has no rewrite rules, so a small `spaFallback` plugin
+  copies `dist/index.html` to `dist/404.html` after each build. Pages serves that
+  for any unknown path, the app boots and the router takes over, which is why
+  `/littlebites/planner` survives a cold load, a refresh and a bookmark.
+
+The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from
+**repository secrets** (Settings → Secrets and variables → Actions); a guard step
+fails the build if the placeholder URL ever reaches `dist/`. To deploy by hand:
+Actions → *Deploy to GitHub Pages* → **Run workflow**.
+
+### Anywhere else
+
+`dist/` is a plain static site, so Netlify, Vercel or Cloudflare Pages work too.
+Serving it from a domain root means setting `REPO_BASE` in `vite.config.ts` back
+to `'/'`; add a rewrite of all paths to `/index.html` so the routes survive a
+refresh, and point the Supabase **Site URL** at the new address.
+
+### Installing it on a phone
+
+Served over HTTPS, it is installable: open <https://artporres.github.io/littlebites/>
+in Safari (iPhone) or Chrome (Android) and use **Add to home screen**. It then
+runs as a standalone app, without browser chrome, and everything already cached
+keeps working offline.
 
 ---
 
