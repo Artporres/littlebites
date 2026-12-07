@@ -141,7 +141,7 @@ export function MealSheet({
         </div>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('meal.type')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('meal.type')}</span>
           <div className="flex flex-wrap gap-2">
             {MEAL_TYPES.map((m) => (
               <Chip key={m} active={type === m} onClick={() => setType(m)}>
@@ -158,12 +158,12 @@ export function MealSheet({
         </Field>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('common.photo')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={photo} onChange={setPhoto} folder="meals" />
         </div>
 
         {meal && (
-          <div className="rounded-2xl bg-white p-3 ring-1 ring-cream-200">
+          <div className="rounded-2xl bg-surface p-3 ring-1 ring-outline-variant">
             <div className="flex gap-2">
               <Button size="sm" variant="secondary" className="flex-1"
                 onClick={() => setTransfer(transfer === 'copy' ? null : 'copy')}>

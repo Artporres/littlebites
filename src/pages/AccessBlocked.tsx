@@ -14,20 +14,20 @@ export function AccessBlocked() {
       <div className="flex justify-end">
         <button
           onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
-          className="rounded-full bg-white px-3 py-1 text-xs font-bold text-stone-500 ring-1 ring-cream-200"
+          className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-on-surface-variant ring-1 ring-outline-variant"
         >
           {lang === 'es' ? 'EN' : 'ES'}
         </button>
       </div>
 
       <Card className="space-y-4 p-6 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cream-100 text-stone-400">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-variant text-on-surface-variant">
           <LockKeyhole size={22} />
         </div>
-        <h1 className="text-lg font-extrabold text-stone-800">
+        <h1 className="font-display text-title text-on-surface">
           {closed ? t('blocked.closedTitle') : t('blocked.errorTitle')}
         </h1>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-on-surface-variant">
           {closed ? t('blocked.closedBody') : t('blocked.errorBody')}
         </p>
 

@@ -54,20 +54,20 @@ export function Foods() {
     >
       <Card className="p-3">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <span className="text-sm font-bold text-stone-700">
+          <span className="text-sm font-bold text-on-surface">
             {t('food.introduced', { done: introduced, total: foods.length })}
           </span>
-          <span className="text-xs font-bold text-brand-500">{pct}%</span>
+          <span className="text-xs font-bold text-primary-container0">{pct}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-cream-200">
-          <div className="h-full rounded-full bg-brand-400 transition-all" style={{ width: pct + '%' }} />
+        <div className="h-2 overflow-hidden rounded-full bg-surface-variant">
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: pct + '%' }} />
         </div>
       </Card>
 
       <div className="space-y-2">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+            <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -95,7 +95,7 @@ export function Foods() {
         {showFilters && (
           <Card className="space-y-3 p-3">
             <div>
-              <span className="mb-1.5 block text-xs font-bold uppercase text-stone-400">{t('food.status')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-on-surface-variant">{t('food.status')}</span>
               <div className="flex flex-wrap gap-1.5">
                 <Chip active={status === 'all'} onClick={() => setStatus('all')}>{t('common.all')}</Chip>
                 {FOOD_STATUSES.map((s) => (
@@ -104,7 +104,7 @@ export function Foods() {
               </div>
             </div>
             <div>
-              <span className="mb-1.5 block text-xs font-bold uppercase text-stone-400">{t('food.tags')}</span>
+              <span className="mb-1.5 block text-xs font-medium text-on-surface-variant">{t('food.tags')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {NUTRITION_TAGS.map((x) => (
                   <Chip key={x} active={tag === x} onClick={() => setTag(tag === x ? null : x)}>
@@ -125,32 +125,32 @@ export function Foods() {
             <li key={f.id}>
               <Link
                 to={'/foods/' + f.id}
-                className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-cream-200"
+                className="flex items-center gap-3 rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-outline-variant"
               >
                 <FoodAvatar food={f} size={40} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[15px] font-bold text-stone-800">{foodName(f, lang)}</span>
+                    <span className="truncate text-[15px] font-bold text-on-surface">{foodName(f, lang)}</span>
                     {f.is_custom && (
-                      <Badge className="bg-peach-100 text-peach-600 ring-peach-300">{t('food.customBadge')}</Badge>
+                      <Badge className="bg-secondary-container text-on-secondary-container ring-secondary-container">{t('food.customBadge')}</Badge>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs text-stone-500">
+                  <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                     <StatusDot status={f.status} />
                     <span className="truncate">{t('status.' + f.status)}</span>
                     {f.tags.slice(0, 2).map((x) => (
-                      <span key={x} className="truncate rounded-full bg-cream-100 px-1.5 text-[10px] font-semibold text-stone-500">
+                      <span key={x} className="truncate rounded-full bg-surface-variant px-1.5 text-[10px] font-semibold text-on-surface-variant">
                         {t('tag.' + x)}
                       </span>
                     ))}
                   </div>
                 </div>
-                <ChevronRight size={17} className={cn('shrink-0 text-stone-300')} />
+                <ChevronRight size={17} className={cn('shrink-0 text-muted')} />
               </Link>
             </li>
           ))}
           {!list.length && (
-            <li className="py-10 text-center text-sm text-stone-400">{t('common.empty')}</li>
+            <li className="py-10 text-center text-sm text-on-surface-variant">{t('common.empty')}</li>
           )}
         </ul>
       )}

@@ -8,16 +8,16 @@ export function Setup() {
       <div className="flex justify-end">
         <button
           onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
-          className="rounded-full bg-white px-3 py-1 text-xs font-bold text-stone-500 ring-1 ring-cream-200"
+          className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-on-surface-variant ring-1 ring-outline-variant"
         >
           {lang === 'es' ? 'EN' : 'ES'}
         </button>
       </div>
       <Card className="space-y-3 p-5">
-        <h1 className="text-xl font-extrabold text-stone-800">{t('setup.title')}</h1>
-        <p className="text-sm text-stone-600">{t('setup.sql')}</p>
-        <p className="text-sm text-stone-600">{t('setup.body')}</p>
-        <pre className="overflow-x-auto rounded-xl bg-stone-800 p-3 text-xs text-stone-100">
+        <h1 className="font-display text-headline text-on-surface">{t('setup.title')}</h1>
+        <p className="text-sm text-on-surface-variant">{t('setup.sql')}</p>
+        <p className="text-sm text-on-surface-variant">{t('setup.body')}</p>
+        <pre className="overflow-x-auto rounded-xl bg-on-surface p-3 text-xs text-background">
 {`VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGci...`}
         </pre>

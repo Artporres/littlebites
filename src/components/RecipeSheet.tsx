@@ -79,7 +79,7 @@ export function RecipeSheet({
         </Field>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('common.photo')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={photo} onChange={setPhoto} folder="recipes" />
         </div>
 

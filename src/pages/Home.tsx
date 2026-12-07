@@ -1,28 +1,46 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addDays, startOfWeek } from 'date-fns'
-import { Apple, CalendarPlus, ChefHat, Plus, ShoppingBasket, UserRound, Utensils } from 'lucide-react'
-import { useBaby, useFoods, useMeals } from '@/data/hooks'
+import { Apple, ChevronRight, Plus, ShoppingBasket, UserRound } from 'lucide-react'
+import { useBaby, useFoods, useMeals, useShoppingList } from '@/data/hooks'
 import { useAuth } from '@/state/AuthProvider'
-import { useI18n } from '@/i18n'
-import { fmtDayLabel, toISODate } from '@/lib/format'
-import { MEAL_EMOJI, MEAL_TYPES } from '@/lib/constants'
+import { foodName, useI18n } from '@/i18n'
+import { ageInMonths, fmtDate, fmtDayLabel, toISODate } from '@/lib/format'
+import { MEAL_EMOJI, MEAL_TYPES, STATUS_CLASS } from '@/lib/constants'
 import type { Meal, MealType } from '@/lib/types'
-import { Button, Card, SectionTitle, Spinner, cn } from '@/components/ui'
+import { Badge, Button, Card, SectionTitle, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { MealCard } from '@/components/MealCard'
 import { MealSheet } from '@/components/MealSheet'
 import { CompleteMealSheet } from '@/components/CompleteMealSheet'
 import { ShoppingSheet } from '@/components/ShoppingSheet'
 
-function Stat({ value, label, tone = 'default' }: { value: number; label: string; tone?: 'default' | 'brand' | 'peach' }) {
+/** Monday-first week, each day marked when something was actually eaten. */
+function WeekStrip({ days, today }: { days: { iso: string; label: string; day: number; done: boolean }[]; today: string }) {
   return (
-    <Card className={cn('p-3',
-      tone === 'brand' && 'bg-brand-50 ring-brand-200',
-      tone === 'peach' && 'bg-peach-100 ring-peach-300')}>
-      <div className="text-2xl font-extrabold tabular-nums text-stone-800">{value}</div>
-      <div className="mt-0.5 text-[11px] font-semibold leading-tight text-stone-500">{label}</div>
-    </Card>
+    <div className="grid grid-cols-7 gap-1">
+      {days.map((d) => {
+        const isToday = d.iso === today
+        return (
+          <div
+            key={d.iso}
+            className={cn(
+              'flex flex-col items-center gap-1 rounded-md py-2',
+              isToday ? 'bg-primary text-on-primary' : 'bg-surface-variant text-on-surface-variant',
+            )}
+          >
+            <span className="text-[11px] font-medium">{d.label}</span>
+            <span className="text-sm font-medium tabular-nums">{d.day}</span>
+            <span
+              className={cn(
+                'h-1 w-1 rounded-full',
+                d.done ? (isToday ? 'bg-on-primary' : 'bg-primary') : 'bg-transparent',
+              )}
+            />
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -32,60 +50,128 @@ export function Home() {
   const { profile } = useAuth()
   const { data: baby } = useBaby()
   const { data: foods = [], isLoading: foodsLoading } = useFoods()
+  const { data: shopping = [] } = useShoppingList()
 
   const today = toISODate(new Date())
-  const weekStart = toISODate(startOfWeek(new Date(), { weekStartsOn: 1 }))
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 })
+  const weekStartISO = toISODate(weekStart)
   const horizon = toISODate(addDays(new Date(), 7))
-  const { data: meals = [], isLoading } = useMeals(weekStart, horizon)
+  const { data: meals = [], isLoading } = useMeals(weekStartISO, horizon)
 
   const [sheet, setSheet] = useState<null | { meal?: Meal; type?: MealType }>(null)
   const [completing, setCompleting] = useState<Meal | null>(null)
-  const [shopping, setShopping] = useState(false)
+  const [shoppingOpen, setShoppingOpen] = useState(false)
 
-  const todays = useMemo(
-    () => meals.filter((m) => m.date === today),
-    [meals, today],
-  )
+  const todays = useMemo(() => meals.filter((m) => m.date === today), [meals, today])
+  const loggedToday = todays.filter((m) => m.status === 'completed').length
 
   const upcoming = useMemo(
-    () => meals.filter((m) => m.date > today && m.status === 'planned').slice(0, 5),
+    () => meals.filter((m) => m.date > today && m.status === 'planned').slice(0, 3),
     [meals, today],
   )
 
-  const stats = useMemo(() => {
-    const introduced = foods.filter((f) => f.status !== 'not_introduced').length
-    return {
-      introduced,
-      pending: foods.length - introduced,
-      tolerated: foods.filter((f) => f.status === 'well_tolerated').length,
-      mealsWeek: meals.filter((m) => m.status === 'completed' && m.date >= weekStart && m.date <= today).length,
-      newFoods: foods.filter((f) => f.first_introduced_at && f.first_introduced_at >= weekStart).length,
-    }
-  }, [foods, meals, weekStart, today])
+  const week = useMemo(() => {
+    const doneDates = new Set(meals.filter((m) => m.status === 'completed').map((m) => m.date))
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(weekStart, i)
+      const iso = toISODate(d)
+      return {
+        iso,
+        label: fmtDate(iso, lang, 'EEE'),
+        day: d.getDate(),
+        done: doneDates.has(iso),
+      }
+    })
+  }, [meals, weekStart, lang])
 
-  const actions = [
-    { icon: Utensils, label: t('home.logMeal'), onClick: () => setSheet({ type: 'lunch' }) },
-    { icon: Apple, label: t('home.newFood'), onClick: () => navigate('/foods?new=1') },
-    { icon: ChefHat, label: t('home.newRecipe'), onClick: () => navigate('/recipes?new=1') },
-    { icon: ShoppingBasket, label: t('home.shoppingList'), onClick: () => setShopping(true) },
-    { icon: CalendarPlus, label: t('home.planMeal'), onClick: () => navigate('/planner') },
-  ]
+  const tried = foods.filter((f) => f.status !== 'not_introduced').length
+  const fresh = foods.filter((f) => f.first_introduced_at && f.first_introduced_at >= weekStartISO).length
+
+  /** Most recently introduced first; the status shown is the one a parent set. */
+  const recent = useMemo(
+    () => foods
+      .filter((f) => f.first_introduced_at)
+      .sort((a, b) => (b.first_introduced_at ?? '').localeCompare(a.first_introduced_at ?? ''))
+      .slice(0, 3),
+    [foods],
+  )
+
+  const pendingShopping = shopping.filter((i) => !i.checked).length
+  const months = ageInMonths(baby?.birth_date)
+  const subtitle = [
+    fmtDayLabel(today, lang, t),
+    baby?.name && (months === null ? baby.name : `${baby.name} (${t('home.ageMonths', { n: months })})`),
+  ].filter(Boolean).join(' · ')
 
   return (
     <Page
       title={t('home.hello', { name: profile?.display_name || '' })}
-      subtitle={baby?.name ? `${baby.name} · ${fmtDayLabel(today, lang, t)}` : fmtDayLabel(today, lang, t)}
+      subtitle={subtitle}
       right={
-        <button
-          onClick={() => navigate('/profile')}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200"
-        >
-          <UserRound size={19} />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => setShoppingOpen(true)}
+            aria-label={t('home.shoppingList')}
+            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-surface text-on-surface ring-1 ring-outline-variant transition-colors duration-150 ease-state hover:bg-primary-container"
+          >
+            <ShoppingBasket size={19} />
+            {pendingShopping > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-medium tabular-nums text-on-primary">
+                {pendingShopping}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => navigate('/profile')}
+            aria-label={t('profile.title')}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-on-surface-variant ring-1 ring-outline-variant transition-colors duration-150 ease-state hover:bg-primary-container"
+          >
+            <UserRound size={19} />
+          </button>
+        </div>
       }
     >
+      <section aria-label={t('home.quickActions')} className="grid grid-cols-2 gap-2">
+        <Button onClick={() => setSheet({ type: 'lunch' })}>
+          <Plus size={19} /> {t('home.logMeal')}
+        </Button>
+        <Button variant="secondary" onClick={() => navigate('/foods?new=1')}>
+          <Apple size={19} /> {t('home.newFood')}
+        </Button>
+      </section>
+
+      <section aria-label={t('home.thisWeek')}>
+        <Card className="flex flex-col gap-4 p-4">
+          <header className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="font-display text-title-sm text-on-surface">{t('home.thisWeek')}</h2>
+              <p className="text-sm tabular-nums text-on-surface-variant">
+                {t('home.weekSummary', { tried, fresh })}
+              </p>
+            </div>
+            <button
+              onClick={() => navigate('/planner')}
+              className="shrink-0 rounded-sm px-2 py-2 text-sm font-medium text-primary transition-colors duration-150 ease-state hover:bg-primary-container"
+            >
+              {t('nav.planner')}
+            </button>
+          </header>
+          <WeekStrip days={week} today={today} />
+        </Card>
+      </section>
+
       <section>
-        <SectionTitle>{t('home.todaysMeals')}</SectionTitle>
+        <SectionTitle
+          action={
+            todays.length > 0 && (
+              <span className="text-sm tabular-nums text-on-surface-variant">
+                {t('home.loggedCount', { done: loggedToday, total: todays.length })}
+              </span>
+            )
+          }
+        >
+          {t('home.todaysMeals')}
+        </SectionTitle>
         {isLoading ? (
           <Spinner />
         ) : (
@@ -97,21 +183,16 @@ export function Home() {
                   <button
                     key={type}
                     onClick={() => setSheet({ type })}
-                    className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-cream-200 bg-white/50 px-3 py-3 text-left"
+                    className="flex w-full items-center gap-3 rounded-lg border border-dashed border-outline-variant bg-surface/50 px-4 py-3 text-left transition-colors duration-150 ease-state hover:bg-surface"
                   >
                     <span className="text-lg">{MEAL_EMOJI[type]}</span>
-                    <span className="flex-1 text-sm font-semibold text-stone-400">{t('meal.' + type)}</span>
-                    <Plus size={18} className="text-stone-300" />
+                    <span className="flex-1 text-sm font-medium text-on-surface-variant">{t('meal.' + type)}</span>
+                    <Plus size={18} className="text-muted" />
                   </button>
                 )
               }
               return forType.map((m) => (
-                <MealCard
-                  key={m.id}
-                  meal={m}
-                  onComplete={setCompleting}
-                  onEdit={(meal) => setSheet({ meal })}
-                />
+                <MealCard key={m.id} meal={m} onComplete={setCompleting} onEdit={(meal) => setSheet({ meal })} />
               ))
             })}
           </div>
@@ -119,28 +200,48 @@ export function Home() {
       </section>
 
       <section>
-        <SectionTitle>{t('home.overview')}</SectionTitle>
-        {foodsLoading ? <Spinner /> : (
-          <div className="grid grid-cols-3 gap-2">
-            <Stat value={stats.introduced} label={t('home.foodsIntroduced')} tone="brand" />
-            <Stat value={stats.pending} label={t('home.foodsPending')} />
-            <Stat value={stats.tolerated} label={t('home.wellTolerated')} tone="brand" />
-            <Stat value={stats.mealsWeek} label={t('home.mealsThisWeek')} tone="peach" />
-            <Stat value={stats.newFoods} label={t('home.newFoodsThisWeek')} tone="peach" />
-            <Card className="flex items-center justify-center p-3">
-              <button onClick={() => navigate('/foods')} className="text-xs font-bold text-brand-600">
-                {t('common.viewAll')}
+        <SectionTitle
+          action={
+            <button
+              onClick={() => navigate('/foods')}
+              className="text-sm font-medium text-primary"
+            >
+              {t('common.viewAll')}
+            </button>
+          }
+        >
+          {t('home.recentIntroductions')}
+        </SectionTitle>
+        {foodsLoading ? (
+          <Spinner />
+        ) : recent.length === 0 ? (
+          <Card className="px-4 py-5 text-center text-sm text-on-surface-variant">
+            {t('home.noIntroductions')}
+          </Card>
+        ) : (
+          <Card className="divide-y divide-outline-variant">
+            {recent.map((f) => (
+              <button
+                key={f.id}
+                onClick={() => navigate(`/foods/${f.id}`)}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-title-sm text-on-surface">{foodName(f, lang)}</p>
+                  <p className="truncate text-sm text-on-surface-variant">
+                    {t('home.firstTried', { date: fmtDate(f.first_introduced_at!, lang) })}
+                  </p>
+                </div>
+                <Badge className={STATUS_CLASS[f.status]}>{t('status.' + f.status)}</Badge>
               </button>
-            </Card>
-          </div>
+            ))}
+          </Card>
         )}
       </section>
 
-      <section>
-        <SectionTitle>{t('home.upcoming')}</SectionTitle>
-        {upcoming.length === 0 ? (
-          <Card className="px-4 py-5 text-center text-sm text-stone-400">{t('home.noUpcoming')}</Card>
-        ) : (
+      {upcoming.length > 0 && (
+        <section>
+          <SectionTitle>{t('home.upcoming')}</SectionTitle>
           <div className="space-y-2.5">
             {upcoming.map((m) => (
               <MealCard
@@ -151,20 +252,24 @@ export function Home() {
               />
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section>
-        <SectionTitle>{t('home.quickActions')}</SectionTitle>
-        <div className="grid grid-cols-2 gap-2">
-          {actions.map(({ icon: Icon, label, onClick }) => (
-            <Button key={label} variant="secondary" className="justify-start" onClick={onClick}>
-              <Icon size={17} className="text-brand-500" />
-              <span className="truncate">{label}</span>
-            </Button>
-          ))}
-        </div>
-      </section>
+      <button
+        onClick={() => setShoppingOpen(true)}
+        className="flex w-full items-center gap-3 rounded-lg bg-secondary-container px-4 py-4 text-left transition-colors duration-150 ease-state hover:brightness-[.98]"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface/70 text-on-secondary-container">
+          <ShoppingBasket size={19} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-title-sm text-on-secondary-container">{t('home.shoppingCard')}</span>
+          <span className="block truncate text-sm text-on-secondary-container/80">
+            {pendingShopping > 0 ? t('home.shoppingPending', { n: pendingShopping }) : t('home.shoppingEmpty')}
+          </span>
+        </span>
+        <ChevronRight size={18} className="shrink-0 text-on-secondary-container" />
+      </button>
 
       <MealSheet
         open={!!sheet}
@@ -174,7 +279,7 @@ export function Home() {
         defaultType={sheet?.type}
       />
       <CompleteMealSheet open={!!completing} onClose={() => setCompleting(null)} meal={completing} />
-      <ShoppingSheet open={shopping} onClose={() => setShopping(false)} />
+      <ShoppingSheet open={shoppingOpen} onClose={() => setShoppingOpen(false)} />
     </Page>
   )
 }

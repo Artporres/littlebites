@@ -41,7 +41,7 @@ export function Login() {
       <div className="flex justify-end">
         <button
           onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
-          className="rounded-full bg-white px-3 py-1 text-xs font-bold text-stone-500 ring-1 ring-cream-200"
+          className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-on-surface-variant ring-1 ring-outline-variant"
         >
           {lang === 'es' ? 'EN' : 'ES'}
         </button>
@@ -51,8 +51,8 @@ export function Login() {
         <div className="mx-auto mb-3 h-16 w-16">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-16 w-16" />
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-800">{t('app.name')}</h1>
-        <p className="mt-1 text-sm text-stone-500">{t('app.tagline')}</p>
+        <h1 className="font-display text-display text-on-surface">{t('app.name')}</h1>
+        <p className="mt-1 text-sm text-on-surface-variant">{t('app.tagline')}</p>
       </div>
 
       <Card className="p-5">
@@ -71,8 +71,8 @@ export function Login() {
               autoComplete={mode === 'in' ? 'current-password' : 'new-password'} required minLength={6} />
           </Field>
 
-          {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
-          {info && <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">{info}</p>}
+          {error && <p className="rounded-xl bg-error-container px-3 py-2 text-sm text-error">{error}</p>}
+          {info && <p className="rounded-xl bg-primary-container px-3 py-2 text-sm text-primary">{info}</p>}
 
           <Button type="submit" className="w-full" disabled={busy}>
             {mode === 'in' ? t('auth.signIn') : t('auth.signUp')}
@@ -81,13 +81,13 @@ export function Login() {
 
         <button
           onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError(null) }}
-          className="mt-3 w-full text-center text-sm font-semibold text-brand-600"
+          className="mt-3 w-full text-center text-sm font-semibold text-primary"
         >
           {mode === 'in' ? t('auth.noAccount') : t('auth.haveAccount')}
         </button>
       </Card>
 
-      <p className="px-4 text-center text-xs text-stone-400">{t('auth.intro')}</p>
+      <p className="px-4 text-center text-xs text-on-surface-variant">{t('auth.intro')}</p>
     </div>
   )
 }

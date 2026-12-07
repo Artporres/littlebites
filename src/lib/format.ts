@@ -1,4 +1,4 @@
-import { format, parseISO, isToday, isTomorrow, isYesterday } from 'date-fns'
+import { differenceInMonths, format, parseISO, isToday, isTomorrow, isYesterday } from 'date-fns'
 import { es, enUS } from 'date-fns/locale'
 
 export const locales = { es, en: enUS }
@@ -27,4 +27,11 @@ export function fmtDayLabel(
   if (isTomorrow(d)) return t('common.tomorrow')
   if (isYesterday(d)) return t('common.yesterday')
   return format(d, 'EEEE d MMM', { locale: lang === 'es' ? es : enUS })
+}
+
+/** Whole months since a birth date, or null when it has not been filled in. */
+export function ageInMonths(birthDate: string | null | undefined): number | null {
+  if (!birthDate) return null
+  const months = differenceInMonths(new Date(), fromISODate(birthDate))
+  return months >= 0 ? months : null
 }

@@ -10,10 +10,10 @@ export function cn(...parts: (string | false | null | undefined)[]) {
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-400 text-white hover:bg-brand-500 active:bg-brand-500 shadow-sm',
-  secondary: 'bg-white text-stone-700 ring-1 ring-cream-200 hover:bg-cream-100',
-  ghost: 'text-stone-600 hover:bg-cream-100',
-  danger: 'bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50',
+  primary: 'bg-primary text-on-primary hover:bg-on-primary-container active:opacity-90',
+  secondary: 'bg-primary-container text-on-primary-container hover:bg-outline-variant',
+  ghost: 'text-on-surface-variant hover:bg-surface-variant',
+  danger: 'bg-surface text-error ring-1 ring-error-container hover:bg-error-container',
 }
 
 export function Button({
@@ -23,9 +23,11 @@ export function Button({
     <button
       {...props}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition',
-        'disabled:opacity-50 disabled:pointer-events-none',
-        size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2.5 text-[15px]',
+        'inline-flex items-center justify-center gap-2 rounded-md font-medium',
+        'transition-colors duration-150 ease-state',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none',
+        size === 'sm' ? 'min-h-[36px] px-3 py-1.5 text-sm' : 'min-h-[48px] px-4 py-2.5 text-[15px]',
         variants[variant],
         className,
       )}
@@ -35,7 +37,7 @@ export function Button({
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn('rounded-2xl bg-white ring-1 ring-cream-200 shadow-[0_1px_2px_rgba(0,0,0,.04)]', className)}>
+    <div className={cn('rounded-lg bg-surface ring-1 ring-outline-variant shadow-card', className)}>
       {children}
     </div>
   )
@@ -44,7 +46,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 flex items-end justify-between gap-3 px-1">
-      <h2 className="text-[13px] font-bold uppercase tracking-wide text-stone-500">{children}</h2>
+      <h2 className="font-display text-title-sm text-on-surface">{children}</h2>
       {action}
     </div>
   )
@@ -53,16 +55,16 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-semibold text-stone-600">{label}</span>
+      <span className="mb-1 block text-sm font-medium text-on-surface-variant">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-stone-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-on-surface-variant">{hint}</span>}
     </label>
   )
 }
 
 const inputBase =
-  'w-full rounded-xl border-0 bg-cream-100 px-3 py-2.5 text-[15px] text-stone-800 ' +
-  'ring-1 ring-cream-200 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-300'
+  'w-full rounded-md border-0 bg-surface-variant px-3 py-2.5 text-[15px] text-on-surface ' +
+  'ring-1 ring-outline-variant placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary'
 
 export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={cn(inputBase, className)} />
@@ -84,10 +86,11 @@ export function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        'shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1 transition',
+        'shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium ring-1',
+        'transition-colors duration-150 ease-state',
         active
-          ? 'bg-brand-400 text-white ring-brand-400'
-          : 'bg-white text-stone-600 ring-cream-200 hover:bg-cream-100',
+          ? 'bg-primary text-on-primary ring-primary'
+          : 'bg-surface text-on-surface-variant ring-outline-variant hover:bg-surface-variant',
         className,
       )}
     >
@@ -98,7 +101,7 @@ export function Chip({
 
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1', className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', className)}>
       {children}
     </span>
   )
@@ -128,16 +131,20 @@ export function Sheet({
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div className="animate-fade absolute inset-0 bg-stone-900/35" onClick={onClose} />
-      <div className="animate-sheet relative flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-cream-50 sm:max-w-lg sm:rounded-3xl">
-        <div className="flex items-center justify-between gap-3 border-b border-cream-200 px-4 py-3">
-          <h3 className="text-base font-bold text-stone-800">{title}</h3>
-          <button onClick={onClose} className="rounded-full p-1.5 text-stone-500 hover:bg-cream-100" aria-label="close">
+      <div className="animate-fade absolute inset-0 bg-on-surface/35" onClick={onClose} />
+      <div className="animate-sheet relative flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-background shadow-float sm:max-w-lg sm:rounded-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-outline-variant px-4 py-3">
+          <h3 className="font-display text-title text-on-surface">{title}</h3>
+          <button
+            onClick={onClose}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-150 ease-state hover:bg-surface-variant"
+            aria-label="close"
+          >
             <X size={20} />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
-        {footer && <div className="safe-bottom border-t border-cream-200 bg-white px-4 py-3">{footer}</div>}
+        {footer && <div className="safe-bottom border-t border-outline-variant bg-surface px-4 py-3">{footer}</div>}
       </div>
     </div>
   )
@@ -145,9 +152,9 @@ export function Sheet({
 
 export function EmptyState({ icon, title, action }: { icon?: ReactNode; title: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/60 px-6 py-10 text-center ring-1 ring-cream-200">
-      {icon && <div className="text-stone-300">{icon}</div>}
-      <p className="text-sm text-stone-500">{title}</p>
+    <div className="flex flex-col items-center gap-3 rounded-lg bg-surface/60 px-6 py-10 text-center ring-1 ring-outline-variant">
+      {icon && <div className="text-muted">{icon}</div>}
+      <p className="text-sm text-on-surface-variant">{title}</p>
       {action}
     </div>
   )
@@ -156,7 +163,7 @@ export function EmptyState({ icon, title, action }: { icon?: ReactNode; title: s
 export function Spinner({ className }: { className?: string }) {
   return (
     <div className={cn('flex justify-center py-10', className)}>
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-cream-200 border-t-brand-400" />
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-outline-variant border-t-primary" />
     </div>
   )
 }
@@ -165,7 +172,7 @@ export function Toast({ message }: { message: string | null }) {
   if (!message) return null
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4">
-      <div className="animate-fade rounded-full bg-stone-800 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+      <div className="animate-fade rounded-full bg-on-surface px-4 py-2 text-sm font-medium text-on-primary shadow-float">
         {message}
       </div>
     </div>

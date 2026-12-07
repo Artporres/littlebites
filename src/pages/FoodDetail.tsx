@@ -54,10 +54,10 @@ export function FoodDetail() {
       subtitle={`${CATEGORY_EMOJI[food.category]} ${t('category.' + food.category)}`}
       right={
         <div className="flex gap-1.5">
-          <button onClick={() => navigate(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200">
+          <button onClick={() => navigate(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface-variant ring-1 ring-outline-variant">
             <ArrowLeft size={18} />
           </button>
-          <button onClick={() => setEditOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200">
+          <button onClick={() => setEditOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface-variant ring-1 ring-outline-variant">
             <Pencil size={17} />
           </button>
         </div>
@@ -70,38 +70,38 @@ export function FoodDetail() {
             {!food.image_url && <FoodAvatar food={food} size={48} />}
             <div className="min-w-0 flex-1">
               <StatusBadge status={food.status} />
-              {food.description && <p className="mt-1.5 text-sm text-stone-600">{food.description}</p>}
+              {food.description && <p className="mt-1.5 text-sm text-on-surface-variant">{food.description}</p>}
             </div>
           </div>
 
           {food.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {food.tags.map((x) => (
-                <Badge key={x} className="bg-cream-100 text-stone-600 ring-cream-200">{t('tag.' + x)}</Badge>
+                <Badge key={x} className="bg-surface-variant text-on-surface-variant ring-outline-variant">{t('tag.' + x)}</Badge>
               ))}
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <div className="rounded-xl bg-cream-100 px-3 py-2">
-              <div className="text-[11px] font-bold uppercase text-stone-400">{t('food.firstIntroduced')}</div>
-              <div className="font-semibold text-stone-700">
+            <div className="rounded-xl bg-surface-variant px-3 py-2">
+              <div className="text-[11px] font-medium text-on-surface-variant">{t('food.firstIntroduced')}</div>
+              <div className="font-semibold text-on-surface">
                 {food.first_introduced_at ? fmtDate(food.first_introduced_at, lang) : t('food.notYet')}
               </div>
               {food.introduced_by && (
-                <div className="text-[11px] text-stone-400">{t('common.by', { name: who(food.introduced_by) ?? '' })}</div>
+                <div className="text-[11px] text-on-surface-variant">{t('common.by', { name: who(food.introduced_by) ?? '' })}</div>
               )}
             </div>
-            <div className="rounded-xl bg-cream-100 px-3 py-2">
-              <div className="text-[11px] font-bold uppercase text-stone-400">{t('food.lastConsumed')}</div>
-              <div className="font-semibold text-stone-700">
+            <div className="rounded-xl bg-surface-variant px-3 py-2">
+              <div className="text-[11px] font-medium text-on-surface-variant">{t('food.lastConsumed')}</div>
+              <div className="font-semibold text-on-surface">
                 {food.last_consumed_at ? fmtDate(food.last_consumed_at, lang) : t('food.notYet')}
               </div>
             </div>
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase text-stone-400">{t('food.markAs')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-on-surface-variant">{t('food.markAs')}</span>
             <div className="flex flex-wrap gap-1.5">
               {FOOD_STATUSES.map((s) => (
                 <Chip
@@ -157,25 +157,25 @@ export function FoodDetail() {
           {t('food.consumptionHistory')}
         </SectionTitle>
         {consumptions.length === 0 ? (
-          <Card className="px-4 py-5 text-center text-sm text-stone-400">{t('food.noConsumptions')}</Card>
+          <Card className="px-4 py-5 text-center text-sm text-on-surface-variant">{t('food.noConsumptions')}</Card>
         ) : (
           <ul className="space-y-1.5">
             {consumptions.map((c) => (
-              <li key={c.id} className="flex items-start gap-3 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-cream-200">
+              <li key={c.id} className="flex items-start gap-3 rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-outline-variant">
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-stone-800">{fmtDate(c.date, lang)}</div>
-                  <div className="text-xs text-stone-500">
+                  <div className="text-sm font-bold text-on-surface">{fmtDate(c.date, lang)}</div>
+                  <div className="text-xs text-on-surface-variant">
                     {[c.preparation && t('prep.' + c.preparation), c.texture && t('texture.' + c.texture)]
                       .filter(Boolean).join(' · ')}
                   </div>
-                  {c.notes && <p className="mt-0.5 text-sm text-stone-600">{c.notes}</p>}
+                  {c.notes && <p className="mt-0.5 text-sm text-on-surface-variant">{c.notes}</p>}
                   {c.created_by && (
-                    <div className="text-[11px] text-stone-400">{t('common.by', { name: who(c.created_by) ?? '' })}</div>
+                    <div className="text-[11px] text-on-surface-variant">{t('common.by', { name: who(c.created_by) ?? '' })}</div>
                   )}
                 </div>
                 <button
                   onClick={() => void delConsumption.mutateAsync(c.id)}
-                  className="rounded-full p-1 text-stone-300 hover:bg-cream-100 hover:text-red-500"
+                  className="rounded-full p-1 text-muted hover:bg-surface-variant hover:text-error"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -195,37 +195,37 @@ export function FoodDetail() {
         >
           {t('food.reactions')}
         </SectionTitle>
-        <div className="mb-2 flex gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800 ring-1 ring-amber-100">
+        <div className="mb-2 flex gap-2 rounded-2xl bg-warning-container px-3 py-2.5 text-xs text-on-warning-container ring-1 ring-warning-container">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" />
           <p>{t('food.disclaimer')}</p>
         </div>
         {reactions.length === 0 ? (
-          <Card className="px-4 py-5 text-center text-sm text-stone-400">{t('food.noReactions')}</Card>
+          <Card className="px-4 py-5 text-center text-sm text-on-surface-variant">{t('food.noReactions')}</Card>
         ) : (
           <ul className="space-y-1.5">
             {reactions.map((r) => (
-              <li key={r.id} className="rounded-2xl bg-white p-3 ring-1 ring-cream-200">
+              <li key={r.id} className="rounded-2xl bg-surface p-3 ring-1 ring-outline-variant">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-bold text-stone-800">
+                    <div className="text-sm font-bold text-on-surface">
                       {fmtDate(r.occurred_at, lang, "d MMM yyyy · HH:mm")}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-1.5">
                       {r.symptoms.map((s) => (
-                        <Badge key={s} className="bg-amber-50 text-amber-700 ring-amber-200">{t('symptom.' + s)}</Badge>
+                        <Badge key={s} className="bg-warning-container text-on-warning-container ring-warning-container">{t('symptom.' + s)}</Badge>
                       ))}
                       {r.severity && (
-                        <Badge className="bg-stone-100 text-stone-600 ring-stone-200">{t('severity.' + r.severity)}</Badge>
+                        <Badge className="bg-surface-variant text-on-surface-variant ring-outline-variant">{t('severity.' + r.severity)}</Badge>
                       )}
                     </div>
-                    {r.notes && <p className="mt-1.5 text-sm text-stone-600">{r.notes}</p>}
+                    {r.notes && <p className="mt-1.5 text-sm text-on-surface-variant">{r.notes}</p>}
                     {r.created_by && (
-                      <div className="mt-0.5 text-[11px] text-stone-400">{t('common.by', { name: who(r.created_by) ?? '' })}</div>
+                      <div className="mt-0.5 text-[11px] text-on-surface-variant">{t('common.by', { name: who(r.created_by) ?? '' })}</div>
                     )}
                   </div>
                   <button
                     onClick={() => void delReaction.mutateAsync(r.id)}
-                    className="rounded-full p-1 text-stone-300 hover:bg-cream-100 hover:text-red-500"
+                    className="rounded-full p-1 text-muted hover:bg-surface-variant hover:text-error"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -240,23 +240,23 @@ export function FoodDetail() {
       <section>
         <SectionTitle>{t('food.usedIn')}</SectionTitle>
         {recipes.length === 0 && meals.length === 0 ? (
-          <Card className="px-4 py-5 text-center text-sm text-stone-400">{t('food.notUsed')}</Card>
+          <Card className="px-4 py-5 text-center text-sm text-on-surface-variant">{t('food.notUsed')}</Card>
         ) : (
           <div className="space-y-1.5">
             {recipes.map((r) => (
               <Link key={r.id} to={'/recipes/' + r.id}
-                className="flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-cream-200">
-                <ChefHat size={17} className="text-brand-500" />
-                <span className="flex-1 truncate text-sm font-semibold text-stone-800">{r.name}</span>
+                className="flex items-center gap-2.5 rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-outline-variant">
+                <ChefHat size={17} className="text-primary-container0" />
+                <span className="flex-1 truncate text-sm font-semibold text-on-surface">{r.name}</span>
               </Link>
             ))}
             {meals.map((m) => (
-              <div key={m.id} className="flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-cream-200">
-                <Utensils size={16} className="text-peach-500" />
-                <span className="flex-1 truncate text-sm font-semibold text-stone-800">
+              <div key={m.id} className="flex items-center gap-2.5 rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-outline-variant">
+                <Utensils size={16} className="text-on-secondary-container" />
+                <span className="flex-1 truncate text-sm font-semibold text-on-surface">
                   {MEAL_EMOJI[m.meal_type]} {m.name || t('meal.' + m.meal_type)}
                 </span>
-                <span className="text-xs text-stone-400">{fmtDate(m.date, lang, 'd MMM')}</span>
+                <span className="text-xs text-on-surface-variant">{fmtDate(m.date, lang, 'd MMM')}</span>
               </div>
             ))}
           </div>
@@ -364,7 +364,7 @@ function ReactionSheet({ open, onClose, foodId }: { open: boolean; onClose: () =
       }
     >
       <div className="space-y-4">
-        <div className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800 ring-1 ring-amber-100">
+        <div className="flex gap-2 rounded-xl bg-warning-container px-3 py-2.5 text-xs text-on-warning-container ring-1 ring-warning-container">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" />
           <p>{t('food.disclaimer')}</p>
         </div>
@@ -372,7 +372,7 @@ function ReactionSheet({ open, onClose, foodId }: { open: boolean; onClose: () =
           <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
         </Field>
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('food.symptoms')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('food.symptoms')}</span>
           <div className="flex flex-wrap gap-1.5">
             {SYMPTOMS.map((s) => (
               <Chip
@@ -386,7 +386,7 @@ function ReactionSheet({ open, onClose, foodId }: { open: boolean; onClose: () =
           </div>
         </div>
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('food.severity')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('food.severity')}</span>
           <div className="flex flex-wrap gap-1.5">
             {SEVERITIES.map((s) => (
               <Chip key={s} active={severity === s} onClick={() => setSeverity(severity === s ? '' : s)}>
@@ -399,7 +399,7 @@ function ReactionSheet({ open, onClose, foodId }: { open: boolean; onClose: () =
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('common.photo')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={photo} onChange={setPhoto} folder="reactions" />
         </div>
       </div>

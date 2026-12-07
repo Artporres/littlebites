@@ -72,7 +72,7 @@ export function History() {
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase text-stone-400">{t('history.mealType')}</span>
+            <span className="mb-1.5 block text-xs font-medium text-on-surface-variant">{t('history.mealType')}</span>
             <div className="flex flex-wrap gap-1.5">
               <Chip active={mealType === 'all'} onClick={() => setMealType('all')}>{t('common.all')}</Chip>
               {MEAL_TYPES.map((m) => (
@@ -117,7 +117,7 @@ export function History() {
         <div className="space-y-5">
           {grouped.map(([date, items]) => (
             <section key={date}>
-              <h2 className="mb-2 px-1 text-[13px] font-bold capitalize text-stone-500">
+              <h2 className="mb-2 px-1 font-display text-[13px] font-semibold capitalize text-on-surface-variant">
                 {fmtDayLabel(date, lang, t)}
               </h2>
               <div className="space-y-2.5">

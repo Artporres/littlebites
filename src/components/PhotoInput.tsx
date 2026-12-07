@@ -41,7 +41,7 @@ export function PhotoInput({
         onChange={(e) => void pick(e.target.files?.[0])}
       />
       {value ? (
-        <div className="relative overflow-hidden rounded-2xl ring-1 ring-cream-200">
+        <div className="relative overflow-hidden rounded-2xl ring-1 ring-outline-variant">
           <img src={value} alt="" className="h-44 w-full object-cover" />
           <div className="absolute bottom-2 right-2 flex gap-2">
             <Button size="sm" variant="secondary" type="button" onClick={() => ref.current?.click()}>
@@ -57,13 +57,13 @@ export function PhotoInput({
           type="button"
           onClick={() => ref.current?.click()}
           disabled={busy}
-          className="flex h-28 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-cream-200 bg-white/60 text-sm font-semibold text-stone-400"
+          className="flex h-28 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-outline-variant bg-surface/60 text-sm font-semibold text-on-surface-variant"
         >
           <Camera size={22} />
           {busy ? t('common.uploading') : t('common.addPhoto')}
         </button>
       )}
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-xs text-error">{error}</p>}
     </div>
   )
 }

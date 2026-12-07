@@ -42,7 +42,7 @@ export function Recipes() {
     >
       <div className="space-y-2">
         <div className="relative">
-          <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+          <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={t('recipe.searchPlaceholder')} className="pl-9" />
         </div>
@@ -72,14 +72,14 @@ export function Recipes() {
                 {r.photo_url ? (
                   <img src={r.photo_url} alt="" className="h-28 w-full object-cover" />
                 ) : (
-                  <div className="flex h-28 w-full items-center justify-center bg-cream-100 text-3xl">🥣</div>
+                  <div className="flex h-28 w-full items-center justify-center bg-surface-variant text-3xl">🥣</div>
                 )}
                 <div className="p-2.5">
                   <div className="flex items-start gap-1">
-                    <h3 className="line-clamp-2 flex-1 text-sm font-bold leading-tight text-stone-800">{r.name}</h3>
-                    {r.is_favorite && <Heart size={14} className="shrink-0 fill-peach-500 text-peach-500" />}
+                    <h3 className="line-clamp-2 flex-1 font-display text-sm font-semibold leading-tight text-on-surface">{r.name}</h3>
+                    {r.is_favorite && <Heart size={14} className="shrink-0 fill-secondary text-on-secondary-container" />}
                   </div>
-                  <div className="mt-1 flex items-center gap-2 text-[11px] text-stone-400">
+                  <div className="mt-1 flex items-center gap-2 text-[11px] text-on-surface-variant">
                     <span>{t('rcat.' + r.category)}</span>
                     {r.prep_minutes ? (
                       <span className="flex items-center gap-0.5">

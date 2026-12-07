@@ -63,7 +63,7 @@ export function CompleteMealSheet({
       }
     >
       <div className="space-y-4">
-        <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
+        <p className="rounded-xl bg-primary-container px-3 py-2 text-sm text-primary">
           {t('meal.complete.help')}
         </p>
 
@@ -89,7 +89,7 @@ export function CompleteMealSheet({
         </Field>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('common.photo')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={photo} onChange={setPhoto} folder="meals" />
         </div>
       </div>

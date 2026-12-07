@@ -39,10 +39,10 @@ export function RecipeDetail() {
       subtitle={`${t('rcat.' + recipe.category)}${recipe.prep_minutes ? ` · ${recipe.prep_minutes} ${t('recipe.minutes')}` : ''}`}
       right={
         <div className="flex gap-1.5">
-          <button onClick={() => navigate(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200">
+          <button onClick={() => navigate(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface-variant ring-1 ring-outline-variant">
             <ArrowLeft size={18} />
           </button>
-          <button onClick={() => setEditOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200">
+          <button onClick={() => setEditOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface-variant ring-1 ring-outline-variant">
             <Pencil size={17} />
           </button>
         </div>
@@ -52,11 +52,11 @@ export function RecipeDetail() {
         {recipe.photo_url ? (
           <img src={recipe.photo_url} alt="" className="h-48 w-full object-cover" />
         ) : (
-          <div className="flex h-32 w-full items-center justify-center bg-cream-100 text-5xl">🥣</div>
+          <div className="flex h-32 w-full items-center justify-center bg-surface-variant text-5xl">🥣</div>
         )}
         <div className="space-y-3 p-4">
-          {recipe.description && <p className="text-sm text-stone-600">{recipe.description}</p>}
-          <div className="flex flex-wrap items-center gap-3 text-xs text-stone-400">
+          {recipe.description && <p className="text-sm text-on-surface-variant">{recipe.description}</p>}
+          <div className="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant">
             {recipe.prep_minutes ? (
               <span className="flex items-center gap-1"><Clock3 size={13} /> {recipe.prep_minutes} {t('recipe.minutes')}</span>
             ) : null}
@@ -109,23 +109,23 @@ export function RecipeDetail() {
       <section>
         <SectionTitle>{t('recipe.ingredients')}</SectionTitle>
         {ingredients.length === 0 ? (
-          <Card className="px-4 py-5 text-center text-sm text-stone-400">{t('common.none')}</Card>
+          <Card className="px-4 py-5 text-center text-sm text-on-surface-variant">{t('common.none')}</Card>
         ) : (
           <ul className="space-y-1.5">
             {ingredients.map((i) => (
               <li key={i.id}>
                 <Link to={'/foods/' + i.food_id}
-                  className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-cream-200">
+                  className="flex items-center gap-3 rounded-2xl bg-surface px-3 py-2.5 ring-1 ring-outline-variant">
                   {i.foods && <FoodAvatar food={i.foods} size={34} />}
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold text-stone-800">{foodName(i.foods, lang)}</div>
+                    <div className="truncate text-sm font-bold text-on-surface">{foodName(i.foods, lang)}</div>
                     {i.foods && (
-                      <div className="flex items-center gap-1.5 text-xs text-stone-500">
+                      <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                         <StatusDot status={i.foods.status} />{t('status.' + i.foods.status)}
                       </div>
                     )}
                   </div>
-                  {i.quantity && <span className="shrink-0 text-xs font-semibold text-stone-500">{i.quantity}</span>}
+                  {i.quantity && <span className="shrink-0 text-xs font-semibold text-on-surface-variant">{i.quantity}</span>}
                 </Link>
               </li>
             ))}
@@ -136,7 +136,7 @@ export function RecipeDetail() {
       {recipe.instructions && (
         <section>
           <SectionTitle>{t('recipe.instructions')}</SectionTitle>
-          <Card className="whitespace-pre-wrap p-4 text-sm leading-relaxed text-stone-700">
+          <Card className="whitespace-pre-wrap p-4 text-sm leading-relaxed text-on-surface">
             {recipe.instructions}
           </Card>
         </section>
@@ -145,7 +145,7 @@ export function RecipeDetail() {
       {recipe.notes && (
         <section>
           <SectionTitle>{t('recipe.notes')}</SectionTitle>
-          <Card className="whitespace-pre-wrap p-4 text-sm text-stone-600">{recipe.notes}</Card>
+          <Card className="whitespace-pre-wrap p-4 text-sm text-on-surface-variant">{recipe.notes}</Card>
         </section>
       )}
 

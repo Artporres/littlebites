@@ -53,7 +53,7 @@ export function Planner() {
       right={
         <button
           onClick={() => setShopping(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface-variant ring-1 ring-outline-variant"
         >
           <ShoppingBasket size={18} />
         </button>
@@ -77,13 +77,13 @@ export function Planner() {
         <Button variant="secondary" size="sm" onClick={() => setAnchor(addWeeks(anchor, 1))}>
           <ChevronRight size={16} />
         </Button>
-        <div className="flex overflow-hidden rounded-xl ring-1 ring-cream-200">
+        <div className="flex overflow-hidden rounded-xl ring-1 ring-outline-variant">
           {(['week', 'day'] as const).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
               className={cn('px-3 py-1.5 text-xs font-bold transition',
-                view === v ? 'bg-brand-400 text-white' : 'bg-white text-stone-500')}
+                view === v ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface-variant')}
             >
               {t('planner.' + v + 'View')}
             </button>
@@ -100,16 +100,16 @@ export function Planner() {
             const dayMeals = byDay.get(iso) ?? []
             const isToday = isSameDay(d, new Date())
             return (
-              <Card key={iso} className={cn('p-3', isToday && 'ring-2 ring-brand-300')}>
+              <Card key={iso} className={cn('p-3', isToday && 'ring-2 ring-primary')}>
                 <button
                   onClick={() => { setSelected(iso); setView('day') }}
                   className="mb-2 flex w-full items-baseline justify-between"
                 >
-                  <span className={cn('text-sm font-extrabold capitalize',
-                    isToday ? 'text-brand-600' : 'text-stone-700')}>
+                  <span className={cn('font-display text-sm font-semibold capitalize',
+                    isToday ? 'text-primary' : 'text-on-surface')}>
                     {format(d, 'EEEE', { locale: dateLocale })}
                   </span>
-                  <span className="text-xs font-semibold text-stone-400">
+                  <span className="text-xs font-semibold text-on-surface-variant">
                     {format(d, 'd MMM', { locale: dateLocale })}
                   </span>
                 </button>
@@ -124,17 +124,17 @@ export function Planner() {
                           'flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-xs ring-1 transition',
                           m
                             ? m.status === 'completed'
-                              ? 'bg-brand-50 ring-brand-200'
-                              : 'bg-peach-100/60 ring-peach-300'
-                            : 'border-dashed bg-white ring-cream-200',
+                              ? 'bg-primary-container ring-primary-container'
+                              : 'bg-secondary-container/60 ring-secondary-container'
+                            : 'border-dashed bg-surface ring-outline-variant',
                         )}
                       >
                         <span>{MEAL_EMOJI[type]}</span>
                         <span className={cn('min-w-0 flex-1 truncate font-semibold',
-                          m ? 'text-stone-700' : 'text-stone-300')}>
+                          m ? 'text-on-surface' : 'text-muted')}>
                           {m ? (m.name || t('meal.' + type)) : t('planner.empty')}
                         </span>
-                        {!m && <Plus size={13} className="shrink-0 text-stone-300" />}
+                        {!m && <Plus size={13} className="shrink-0 text-muted" />}
                       </button>
                     )
                   })}
@@ -155,7 +155,7 @@ export function Planner() {
                   onClick={() => setSelected(iso)}
                   className={cn(
                     'flex w-14 shrink-0 flex-col items-center rounded-2xl py-2 text-xs font-bold ring-1 transition',
-                    on ? 'bg-brand-400 text-white ring-brand-400' : 'bg-white text-stone-500 ring-cream-200',
+                    on ? 'bg-primary text-on-primary ring-primary' : 'bg-surface text-on-surface-variant ring-outline-variant',
                   )}
                 >
                   <span className="uppercase opacity-70">{format(d, 'EEE', { locale: dateLocale })}</span>
@@ -165,7 +165,7 @@ export function Planner() {
             })}
           </div>
 
-          <p className="px-1 text-sm font-bold capitalize text-stone-600">
+          <p className="px-1 text-sm font-bold capitalize text-on-surface-variant">
             {fmtDayLabel(selected, lang, t)}
           </p>
 
@@ -177,11 +177,11 @@ export function Planner() {
                   <button
                     key={type}
                     onClick={() => setSheet({ date: selected, type })}
-                    className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-cream-200 bg-white/50 px-3 py-3 text-left"
+                    className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-outline-variant bg-surface/50 px-3 py-3 text-left"
                   >
                     <span className="text-lg">{MEAL_EMOJI[type]}</span>
-                    <span className="flex-1 text-sm font-semibold text-stone-400">{t('meal.' + type)}</span>
-                    <Plus size={18} className="text-stone-300" />
+                    <span className="flex-1 text-sm font-semibold text-on-surface-variant">{t('meal.' + type)}</span>
+                    <Plus size={18} className="text-muted" />
                   </button>
                 )
               }
@@ -193,7 +193,7 @@ export function Planner() {
                     onEdit={(meal) => setSheet({ meal, date: meal.date })}
                   />
                   {m.status === 'completed' && (m.meal_items ?? []).some((i) => i.kind === 'planned') && (
-                    <div className="px-3 text-[11px] text-stone-400">
+                    <div className="px-3 text-[11px] text-on-surface-variant">
                       {t('meal.plannedFoods')}:{' '}
                       {(m.meal_items ?? [])
                         .filter((i) => i.kind === 'planned')
@@ -208,7 +208,7 @@ export function Planner() {
 
           {(byDay.get(selected) ?? []).some((m) => (m.meal_items ?? []).some(
             (i) => i.kind === 'planned' && i.foods?.status === 'not_introduced')) && (
-            <p className="flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-800 ring-1 ring-sky-100">
+            <p className="flex items-center gap-2 rounded-xl bg-info-container px-3 py-2 text-xs text-on-info-container ring-1 ring-info-container">
               <StatusDot status="not_introduced" />
               {t('planner.notIntroducedHint', {
                 n: (byDay.get(selected) ?? []).flatMap((m) => (m.meal_items ?? []))

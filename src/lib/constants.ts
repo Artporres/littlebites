@@ -13,18 +13,32 @@ export const FOOD_STATUSES: FoodStatus[] = [
   'not_introduced', 'introduced', 'well_tolerated', 'needs_review',
 ]
 
+/** Every status badge pairs its colour with a word, never colour alone. */
 export const STATUS_CLASS: Record<FoodStatus, string> = {
-  not_introduced: 'bg-stone-100 text-stone-600 ring-stone-200',
-  introduced: 'bg-sky-50 text-sky-700 ring-sky-200',
-  well_tolerated: 'bg-green-50 text-green-700 ring-green-200',
-  needs_review: 'bg-amber-50 text-amber-700 ring-amber-200',
+  not_introduced: 'bg-surface-variant text-on-surface-variant ring-outline-variant',
+  introduced: 'bg-info-container text-on-info-container ring-info-container',
+  well_tolerated: 'bg-success-container text-on-success-container ring-success-container',
+  needs_review: 'bg-warning-container text-on-warning-container ring-warning-container',
 }
 
 export const STATUS_DOT: Record<FoodStatus, string> = {
-  not_introduced: 'bg-stone-300',
-  introduced: 'bg-sky-400',
-  well_tolerated: 'bg-green-500',
-  needs_review: 'bg-amber-400',
+  not_introduced: 'bg-muted',
+  introduced: 'bg-info',
+  well_tolerated: 'bg-success',
+  needs_review: 'bg-warning',
+}
+
+/** Pill colours per food category, each with a text tone that reads on it. */
+export const CATEGORY_CLASS: Record<FoodCategory, string> = {
+  fruits: 'bg-cat-fruits text-cat-fruits-text',
+  vegetables: 'bg-cat-vegetables text-cat-vegetables-text',
+  grains: 'bg-cat-grains text-cat-grains-text',
+  meat: 'bg-cat-meat text-cat-meat-text',
+  fish: 'bg-cat-fish text-cat-fish-text',
+  eggs: 'bg-cat-eggs text-cat-eggs-text',
+  legumes: 'bg-cat-legumes text-cat-legumes-text',
+  dairy: 'bg-cat-dairy text-cat-dairy-text',
+  other: 'bg-cat-other text-cat-other-text',
 }
 
 export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'snack', 'dinner']

@@ -92,7 +92,7 @@ export function FoodSheet({
         </Field>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('food.tags')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('food.tags')}</span>
           <div className="flex flex-wrap gap-1.5">
             {NUTRITION_TAGS.map((tag) => (
               <Chip
@@ -107,21 +107,21 @@ export function FoodSheet({
         </div>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('food.status')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('food.status')}</span>
           <div className="flex flex-wrap gap-1.5">
             {FOOD_STATUSES.map((s) => (
               <Chip key={s} active={status === s} onClick={() => setStatus(s)}>{t('status.' + s)}</Chip>
             ))}
           </div>
-          <p className="mt-1 text-xs text-stone-400">{t('food.statusHint')}</p>
+          <p className="mt-1 text-xs text-on-surface-variant">{t('food.statusHint')}</p>
         </div>
 
         <div>
-          <span className="mb-1 block text-sm font-semibold text-stone-600">{t('common.photo')}</span>
+          <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={image} onChange={setImage} folder="foods" />
         </div>
 
-        {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
+        {error && <p className="rounded-xl bg-error-container px-3 py-2 text-sm text-error">{error}</p>}
       </div>
     </Sheet>
   )

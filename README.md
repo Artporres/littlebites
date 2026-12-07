@@ -192,7 +192,27 @@ members of its own family, resolved through the `my_family_id()` helper. The
 architecture already supports several babies per family — the UI just uses the
 first one for now.
 
+## Design
+
+All of the visual language lives in the `@theme` block of `src/index.css`, and
+nothing outside it should name a raw colour. Surfaces layer tonally — warm cream
+`background` → white `surface` → `surface-variant` — with sage green as
+`primary`, soft terracotta as `secondary`, and matching `*-container` tints for
+badges and callouts. Status and food-category colours are tokens too, in
+`src/lib/constants.ts`, and every status badge pairs its colour with a word so
+colour is never the only signal.
+
+Two tokens need care. `on-surface` and `on-surface-variant` are the only colours
+for text; `muted` is 2.4:1 on white, so it is for icons, dots and placeholders
+and never for words that have to be read.
+
+Headings use Plus Jakarta Sans (`font-display`), everything else Inter. Both are
+self-hosted variable fonts, latin subset only — the interface is Spanish and
+English, and Inter's latin-ext file alone is larger than both latin files
+together. Nothing is fetched from Google at runtime.
+
 ## Stack
 
 React 18 · TypeScript · Vite 6 · Tailwind CSS 4 · React Router · TanStack Query ·
-Supabase (auth, Postgres, storage, realtime) · vite-plugin-pwa
+Supabase (auth, Postgres, storage, realtime) · vite-plugin-pwa · lucide-react ·
+Plus Jakarta Sans + Inter via Fontsource
