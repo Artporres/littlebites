@@ -49,7 +49,7 @@ export function Login() {
 
       <div className="text-center">
         <div className="mx-auto mb-3 h-16 w-16">
-          <img src="/icon.svg" alt="" className="h-16 w-16" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-16 w-16" />
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-stone-800">{t('app.name')}</h1>
         <p className="mt-1 text-sm text-stone-500">{t('app.tagline')}</p>
