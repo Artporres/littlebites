@@ -3,46 +3,77 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
+import { copyFileSync, existsSync } from 'node:fs'
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
-      manifest: {
-        name: 'LittleBites',
-        short_name: 'LittleBites',
-        description: 'Shared baby food tracker and meal planner',
-        theme_color: '#7FB069',
-        background_color: '#FDFaf5',
-        display: 'standalone',
-        orientation: 'portrait',
-        start_url: '/',
-        icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: 'icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
-        ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallbackDenylist: [/^\/auth/],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'littlebites-images',
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+/**
+ * GitHub Pages serves this repo under /littlebites/, so the production build
+ * needs that prefix. The dev server stays at the root, which keeps the
+ * Supabase Site URL for development a plain http://localhost:5178.
+ */
+const REPO_BASE = '/littlebites/'
+
+/**
+ * GitHub Pages has no SPA rewrite: a hard load of /littlebites/planner would
+ * 404. Serving the same document as 404.html makes Pages hand the app back,
+ * and the router then resolves the path as usual.
+ */
+function spaFallback(outDir = 'dist') {
+  return {
+    name: 'spa-404-fallback',
+    enforce: 'post' as const,
+    closeBundle() {
+      const index = `${outDir}/index.html`
+      if (existsSync(index)) copyFileSync(index, `${outDir}/404.html`)
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const base = mode === 'production' ? REPO_BASE : '/'
+  return {
+    base,
+    plugins: [
+      react(),
+      tailwindcss(),
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: ['icon.svg', 'icon-maskable.svg'],
+        manifest: {
+          name: 'LittleBites',
+          short_name: 'LittleBites',
+          description: 'Shared baby food tracker and meal planner',
+          theme_color: '#7FB069',
+          background_color: '#FDF8F0',
+          display: 'standalone',
+          orientation: 'portrait',
+          id: base,
+          start_url: base,
+          scope: base,
+          icons: [
+            { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+            { src: 'icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          navigateFallback: `${base}index.html`,
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'littlebites-images',
+                expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              },
             },
-          },
-        ],
-      },
-    }),
-  ],
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
-  server: { port: 5178 },
+          ],
+        },
+      }),
+      spaFallback(),
+    ],
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+    server: { port: 5178 },
+  }
 })

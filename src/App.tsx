@@ -19,6 +19,9 @@ import { RecipeDetail } from '@/pages/RecipeDetail'
 import { History } from '@/pages/History'
 import { Profile } from '@/pages/Profile'
 
+/** '' while developing, '/littlebites' once served from GitHub Pages. */
+const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '')
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true, retry: 1 } },
 })
@@ -88,7 +91,7 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ToastProvider>
-            <BrowserRouter>
+            <BrowserRouter basename={BASENAME}>
               <Shell />
             </BrowserRouter>
           </ToastProvider>
