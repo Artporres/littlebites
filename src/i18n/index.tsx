@@ -1,0 +1,61 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { en } from './en'
+import { es } from './es'
+
+export type Lang = 'en' | 'es'
+const dicts: Record<Lang, Record<string, string>> = { en, es }
+
+interface I18nValue {
+  lang: Lang
+  setLang: (l: Lang) => void
+  t: (key: string, vars?: Record<string, string | number>) => string
+}
+
+const I18nContext = createContext<I18nValue | null>(null)
+
+function initialLang(): Lang {
+  const stored = localStorage.getItem('lb.lang')
+  if (stored === 'en' || stored === 'es') return stored
+  return navigator.language.toLowerCase().startsWith('en') ? 'en' : 'es'
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initialLang)
+
+  useEffect(() => {
+    localStorage.setItem('lb.lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+
+  const t = useCallback(
+    (key: string, vars?: Record<string, string | number>) => {
+      let s = dicts[lang][key] ?? dicts.en[key] ?? key
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          s = s.replaceAll('{' + k + '}', String(v))
+        }
+      }
+      return s
+    },
+    [lang],
+  )
+
+  const value = useMemo(() => ({ lang, setLang: setLangState, t }), [lang, t])
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext)
+  if (!ctx) throw new Error('useI18n must be used inside I18nProvider')
+  return ctx
+}
+
+/** Food names are stored in both languages. */
+export function foodName(
+  food: { name_en: string; name_es: string } | null | undefined,
+  lang: Lang,
+): string {
+  if (!food) return ''
+  return (lang === 'es' ? food.name_es : food.name_en) || food.name_en || food.name_es
+}

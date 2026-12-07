@@ -1,0 +1,112 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+import type { Profile } from '@/lib/types'
+import { useI18n } from '@/i18n'
+
+interface AuthValue {
+  session: Session | null
+  profile: Profile | null
+  profileError: string | null
+  loading: boolean
+  signIn: (email: string, password: string) => Promise<void>
+  signUp: (email: string, password: string, name: string) => Promise<{ needsConfirm: boolean }>
+  signOut: () => Promise<void>
+  refreshProfile: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthValue | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profileError, setProfileError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const { lang, setLang } = useI18n()
+
+  async function loadProfile(activeSession: Session | null) {
+    if (!activeSession) {
+      setProfile(null)
+      setProfileError(null)
+      return
+    }
+    const name = (activeSession.user.user_metadata?.display_name as string) ?? ''
+    const { data, error } = await supabase.rpc('ensure_profile', {
+      p_display_name: name,
+      p_locale: lang,
+    })
+    if (error) {
+      console.error('ensure_profile failed', error)
+      setProfile(null)
+      setProfileError(error.message || 'unknown')
+      return
+    }
+    setProfileError(null)
+    const p = (Array.isArray(data) ? data[0] : data) as Profile
+    setProfile(p ?? null)
+    if (p?.locale && (p.locale === 'en' || p.locale === 'es') && !localStorage.getItem('lb.lang')) {
+      setLang(p.locale)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!active) return
+      setSession(data.session)
+      await loadProfile(data.session)
+      setLoading(false)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      void loadProfile(newSession)
+    })
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const value = useMemo<AuthValue>(
+    () => ({
+      session,
+      profile,
+      profileError,
+      loading,
+      async signIn(email, password) {
+        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        if (error) throw error
+      },
+      async signUp(email, password, name) {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { display_name: name } },
+        })
+        if (error) throw error
+        return { needsConfirm: !data.session }
+      },
+      async signOut() {
+        await supabase.auth.signOut()
+        setProfile(null)
+        setProfileError(null)
+      },
+      async refreshProfile() {
+        const { data } = await supabase.auth.getSession()
+        await loadProfile(data.session)
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [session, profile, profileError, loading],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
+  return ctx
+}

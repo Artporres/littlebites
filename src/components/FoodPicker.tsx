@@ -1,0 +1,230 @@
+import { useMemo, useState } from 'react'
+import { Plus, Search, X } from 'lucide-react'
+import { useFoods } from '@/data/hooks'
+import { foodName, useI18n } from '@/i18n'
+import type { Food, FoodCategory, FoodStatus } from '@/lib/types'
+import { CATEGORY_EMOJI, FOOD_CATEGORIES, STATUS_CLASS, STATUS_DOT } from '@/lib/constants'
+import { Badge, Button, Chip, Input, Sheet, cn } from './ui'
+
+export function StatusDot({ status, className }: { status: FoodStatus; className?: string }) {
+  return <span className={cn('inline-block h-2 w-2 shrink-0 rounded-full', STATUS_DOT[status], className)} />
+}
+
+export function StatusBadge({ status }: { status: FoodStatus }) {
+  const { t } = useI18n()
+  return (
+    <Badge className={STATUS_CLASS[status]}>
+      <StatusDot status={status} />
+      {t('status.' + status)}
+    </Badge>
+  )
+}
+
+export function FoodAvatar({ food, size = 36 }: { food: Pick<Food, 'image_url' | 'category'>; size?: number }) {
+  if (food.image_url) {
+    return (
+      <img
+        src={food.image_url}
+        alt=""
+        style={{ width: size, height: size }}
+        className="shrink-0 rounded-xl object-cover ring-1 ring-cream-200"
+      />
+    )
+  }
+  return (
+    <div
+      style={{ width: size, height: size, fontSize: size * 0.5 }}
+      className="flex shrink-0 items-center justify-center rounded-xl bg-cream-100 ring-1 ring-cream-200"
+    >
+      {CATEGORY_EMOJI[food.category]}
+    </div>
+  )
+}
+
+export interface PickedFood { food_id: string; quantity?: string | null }
+
+export function FoodPickerSheet({
+  open, onClose, selectedIds, onToggle,
+}: {
+  open: boolean
+  onClose: () => void
+  selectedIds: string[]
+  onToggle: (foodId: string) => void
+}) {
+  const { t, lang } = useI18n()
+  const { data: foods = [] } = useFoods()
+  const [q, setQ] = useState('')
+  const [cat, setCat] = useState<FoodCategory | 'all'>('all')
+
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return foods.filter((f) => {
+      if (cat !== 'all' && f.category !== cat) return false
+      if (!needle) return true
+      return (f.name_en + ' ' + f.name_es).toLowerCase().includes(needle)
+    })
+  }, [foods, q, cat])
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t('meal.ingredients')}
+      footer={
+        <Button className="w-full" onClick={onClose}>
+          {t('common.done')} · {t('common.selected', { n: selectedIds.length })}
+        </Button>
+      }
+    >
+      <div className="relative mb-3">
+        <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+        <Input
+          autoFocus
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t('food.searchPlaceholder')}
+          className="pl-9"
+        />
+      </div>
+      <div className="no-bar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+        <Chip active={cat === 'all'} onClick={() => setCat('all')}>{t('common.all')}</Chip>
+        {FOOD_CATEGORIES.map((c) => (
+          <Chip key={c} active={cat === c} onClick={() => setCat(c)}>
+            {CATEGORY_EMOJI[c]} {t('category.' + c)}
+          </Chip>
+        ))}
+      </div>
+      <ul className="space-y-1.5">
+        {list.map((f) => {
+          const on = selectedIds.includes(f.id)
+          return (
+            <li key={f.id}>
+              <button
+                type="button"
+                onClick={() => onToggle(f.id)}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left ring-1 transition',
+                  on ? 'bg-brand-50 ring-brand-300' : 'bg-white ring-cream-200',
+                )}
+              >
+                <FoodAvatar food={f} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold text-stone-800">
+                    {foodName(f, lang)}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs text-stone-500">
+                    <StatusDot status={f.status} />
+                    {t('status.' + f.status)}
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    'flex h-6 w-6 items-center justify-center rounded-full ring-1',
+                    on ? 'bg-brand-400 text-white ring-brand-400' : 'bg-white text-stone-300 ring-cream-200',
+                  )}
+                >
+                  <Plus size={15} className={on ? 'rotate-45' : ''} />
+                </span>
+              </button>
+            </li>
+          )
+        })}
+        {!list.length && (
+          <li className="py-8 text-center text-sm text-stone-400">{t('common.empty')}</li>
+        )}
+      </ul>
+    </Sheet>
+  )
+}
+
+/** Selected ingredients with optional quantities, plus a button to open the picker. */
+export function FoodSelector({
+  value, onChange, withQuantity = true, label,
+}: {
+  value: PickedFood[]
+  onChange: (v: PickedFood[]) => void
+  withQuantity?: boolean
+  label?: string
+}) {
+  const { t, lang } = useI18n()
+  const { data: foods = [] } = useFoods()
+  const [open, setOpen] = useState(false)
+  const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods])
+
+  const notIntroduced = value.filter((v) => byId.get(v.food_id)?.status === 'not_introduced').length
+
+  function toggle(foodId: string) {
+    onChange(
+      value.some((v) => v.food_id === foodId)
+        ? value.filter((v) => v.food_id !== foodId)
+        : [...value, { food_id: foodId, quantity: null }],
+    )
+  }
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between">
+        <span className="text-sm font-semibold text-stone-600">{label ?? t('meal.ingredients')}</span>
+        <Button size="sm" variant="secondary" type="button" onClick={() => setOpen(true)}>
+          <Plus size={15} /> {t('common.add')}
+        </Button>
+      </div>
+
+      {value.length === 0 ? (
+        <p className="rounded-xl bg-cream-100 px-3 py-3 text-center text-sm text-stone-400">
+          {t('common.none')}
+        </p>
+      ) : (
+        <ul className="space-y-1.5">
+          {value.map((item) => {
+            const f = byId.get(item.food_id)
+            if (!f) return null
+            return (
+              <li key={item.food_id} className="flex items-center gap-2 rounded-xl bg-white px-2.5 py-2 ring-1 ring-cream-200">
+                <FoodAvatar food={f} size={30} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-stone-800">{foodName(f, lang)}</span>
+                  <span className="flex items-center gap-1 text-[11px] text-stone-500">
+                    <StatusDot status={f.status} />{t('status.' + f.status)}
+                  </span>
+                </span>
+                {withQuantity && (
+                  <input
+                    value={item.quantity ?? ''}
+                    onChange={(e) =>
+                      onChange(value.map((v) =>
+                        v.food_id === item.food_id ? { ...v, quantity: e.target.value } : v))
+                    }
+                    placeholder={t('meal.quantityPlaceholder')}
+                    className="w-28 rounded-lg bg-cream-100 px-2 py-1 text-xs ring-1 ring-cream-200 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => toggle(item.food_id)}
+                  className="rounded-full p-1 text-stone-400 hover:bg-cream-100"
+                  aria-label={t('common.remove')}
+                >
+                  <X size={16} />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      {notIntroduced > 0 && (
+        <p className="mt-2 rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-800 ring-1 ring-sky-100">
+          {t('planner.notIntroducedHint', { n: notIntroduced })}
+        </p>
+      )}
+
+      <FoodPickerSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        selectedIds={value.map((v) => v.food_id)}
+        onToggle={toggle}
+      />
+    </div>
+  )
+}

@@ -1,0 +1,233 @@
+import { useMemo, useState } from 'react'
+import { addDays, addWeeks, format, isSameDay, startOfWeek } from 'date-fns'
+import { ChevronLeft, ChevronRight, Plus, ShoppingBasket } from 'lucide-react'
+import { useMeals } from '@/data/hooks'
+import { foodName, useI18n } from '@/i18n'
+import { fmtDayLabel, locales, toISODate } from '@/lib/format'
+import { MEAL_EMOJI, MEAL_TYPES } from '@/lib/constants'
+import type { Meal, MealType } from '@/lib/types'
+import { Button, Card, Spinner, cn } from '@/components/ui'
+import { Page } from '@/components/Layout'
+import { MealCard } from '@/components/MealCard'
+import { MealSheet } from '@/components/MealSheet'
+import { CompleteMealSheet } from '@/components/CompleteMealSheet'
+import { ShoppingSheet } from '@/components/ShoppingSheet'
+import { StatusDot } from '@/components/FoodPicker'
+
+export function Planner() {
+  const { t, lang } = useI18n()
+  const [anchor, setAnchor] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }))
+  const [view, setView] = useState<'week' | 'day'>('week')
+  const [selected, setSelected] = useState(() => toISODate(new Date()))
+  const [sheet, setSheet] = useState<null | { meal?: Meal; date: string; type?: MealType }>(null)
+  const [completing, setCompleting] = useState<Meal | null>(null)
+  const [shopping, setShopping] = useState(false)
+
+  const days = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDays(anchor, i)),
+    [anchor],
+  )
+  const from = toISODate(days[0])
+  const to = toISODate(days[6])
+  const { data: meals = [], isLoading } = useMeals(from, to)
+
+  const byDay = useMemo(() => {
+    const map = new Map<string, Meal[]>()
+    for (const m of meals) {
+      const list = map.get(m.date) ?? []
+      list.push(m)
+      map.set(m.date, list)
+    }
+    return map
+  }, [meals])
+
+  const dateLocale = lang === 'es' ? locales.es : locales.en
+  const rangeLabel =
+    format(days[0], 'd MMM', { locale: dateLocale }) + ' – ' +
+    format(days[6], 'd MMM', { locale: dateLocale })
+
+  return (
+    <Page
+      title={t('planner.title')}
+      subtitle={rangeLabel}
+      right={
+        <button
+          onClick={() => setShopping(true)}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200"
+        >
+          <ShoppingBasket size={18} />
+        </button>
+      }
+    >
+      <div className="flex items-center gap-2">
+        <Button variant="secondary" size="sm" onClick={() => setAnchor(addWeeks(anchor, -1))}>
+          <ChevronLeft size={16} />
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="flex-1"
+          onClick={() => {
+            setAnchor(startOfWeek(new Date(), { weekStartsOn: 1 }))
+            setSelected(toISODate(new Date()))
+          }}
+        >
+          {t('planner.thisWeek')}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => setAnchor(addWeeks(anchor, 1))}>
+          <ChevronRight size={16} />
+        </Button>
+        <div className="flex overflow-hidden rounded-xl ring-1 ring-cream-200">
+          {(['week', 'day'] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={cn('px-3 py-1.5 text-xs font-bold transition',
+                view === v ? 'bg-brand-400 text-white' : 'bg-white text-stone-500')}
+            >
+              {t('planner.' + v + 'View')}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <Spinner />
+      ) : view === 'week' ? (
+        <div className="space-y-2">
+          {days.map((d) => {
+            const iso = toISODate(d)
+            const dayMeals = byDay.get(iso) ?? []
+            const isToday = isSameDay(d, new Date())
+            return (
+              <Card key={iso} className={cn('p-3', isToday && 'ring-2 ring-brand-300')}>
+                <button
+                  onClick={() => { setSelected(iso); setView('day') }}
+                  className="mb-2 flex w-full items-baseline justify-between"
+                >
+                  <span className={cn('text-sm font-extrabold capitalize',
+                    isToday ? 'text-brand-600' : 'text-stone-700')}>
+                    {format(d, 'EEEE', { locale: dateLocale })}
+                  </span>
+                  <span className="text-xs font-semibold text-stone-400">
+                    {format(d, 'd MMM', { locale: dateLocale })}
+                  </span>
+                </button>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {MEAL_TYPES.map((type) => {
+                    const m = dayMeals.find((x) => x.meal_type === type)
+                    return (
+                      <button
+                        key={type}
+                        onClick={() => setSheet(m ? { meal: m, date: iso } : { date: iso, type })}
+                        className={cn(
+                          'flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-xs ring-1 transition',
+                          m
+                            ? m.status === 'completed'
+                              ? 'bg-brand-50 ring-brand-200'
+                              : 'bg-peach-100/60 ring-peach-300'
+                            : 'border-dashed bg-white ring-cream-200',
+                        )}
+                      >
+                        <span>{MEAL_EMOJI[type]}</span>
+                        <span className={cn('min-w-0 flex-1 truncate font-semibold',
+                          m ? 'text-stone-700' : 'text-stone-300')}>
+                          {m ? (m.name || t('meal.' + type)) : t('planner.empty')}
+                        </span>
+                        {!m && <Plus size={13} className="shrink-0 text-stone-300" />}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Card>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4">
+            {days.map((d) => {
+              const iso = toISODate(d)
+              const on = iso === selected
+              return (
+                <button
+                  key={iso}
+                  onClick={() => setSelected(iso)}
+                  className={cn(
+                    'flex w-14 shrink-0 flex-col items-center rounded-2xl py-2 text-xs font-bold ring-1 transition',
+                    on ? 'bg-brand-400 text-white ring-brand-400' : 'bg-white text-stone-500 ring-cream-200',
+                  )}
+                >
+                  <span className="uppercase opacity-70">{format(d, 'EEE', { locale: dateLocale })}</span>
+                  <span className="text-lg">{format(d, 'd')}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="px-1 text-sm font-bold capitalize text-stone-600">
+            {fmtDayLabel(selected, lang, t)}
+          </p>
+
+          <div className="space-y-2.5">
+            {MEAL_TYPES.map((type) => {
+              const m = (byDay.get(selected) ?? []).find((x) => x.meal_type === type)
+              if (!m) {
+                return (
+                  <button
+                    key={type}
+                    onClick={() => setSheet({ date: selected, type })}
+                    className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-cream-200 bg-white/50 px-3 py-3 text-left"
+                  >
+                    <span className="text-lg">{MEAL_EMOJI[type]}</span>
+                    <span className="flex-1 text-sm font-semibold text-stone-400">{t('meal.' + type)}</span>
+                    <Plus size={18} className="text-stone-300" />
+                  </button>
+                )
+              }
+              return (
+                <div key={type} className="space-y-1">
+                  <MealCard
+                    meal={m}
+                    onComplete={setCompleting}
+                    onEdit={(meal) => setSheet({ meal, date: meal.date })}
+                  />
+                  {m.status === 'completed' && (m.meal_items ?? []).some((i) => i.kind === 'planned') && (
+                    <div className="px-3 text-[11px] text-stone-400">
+                      {t('meal.plannedFoods')}:{' '}
+                      {(m.meal_items ?? [])
+                        .filter((i) => i.kind === 'planned')
+                        .map((i) => foodName(i.foods, lang))
+                        .join(', ')}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          {(byDay.get(selected) ?? []).some((m) => (m.meal_items ?? []).some(
+            (i) => i.kind === 'planned' && i.foods?.status === 'not_introduced')) && (
+            <p className="flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-800 ring-1 ring-sky-100">
+              <StatusDot status="not_introduced" />
+              {t('planner.notIntroducedHint', {
+                n: (byDay.get(selected) ?? []).flatMap((m) => (m.meal_items ?? []))
+                  .filter((i) => i.kind === 'planned' && i.foods?.status === 'not_introduced').length,
+              })}
+            </p>
+          )}
+        </div>
+      )}
+
+      <MealSheet
+        open={!!sheet}
+        onClose={() => setSheet(null)}
+        meal={sheet?.meal}
+        defaultDate={sheet?.date ?? selected}
+        defaultType={sheet?.type}
+      />
+      <CompleteMealSheet open={!!completing} onClose={() => setCompleting(null)} meal={completing} />
+      <ShoppingSheet open={shopping} onClose={() => setShopping(false)} />
+    </Page>
+  )
+}

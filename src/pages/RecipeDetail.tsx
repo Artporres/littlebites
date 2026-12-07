@@ -1,0 +1,161 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  ArrowLeft, CalendarPlus, Clock3, Heart, Pencil, ShoppingBasket, Trash2,
+} from 'lucide-react'
+import {
+  useDeleteRecipe, useFamilyMembers, useRecipe, useShoppingMutations, useToggleFavorite,
+} from '@/data/hooks'
+import { foodName, useI18n } from '@/i18n'
+import { fmtDate, toISODate } from '@/lib/format'
+import { Button, Card, SectionTitle, Spinner } from '@/components/ui'
+import { Page } from '@/components/Layout'
+import { FoodAvatar, StatusDot } from '@/components/FoodPicker'
+import { RecipeSheet } from '@/components/RecipeSheet'
+import { MealSheet } from '@/components/MealSheet'
+import { useToast } from '@/components/Toast'
+
+export function RecipeDetail() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { t, lang } = useI18n()
+  const toast = useToast()
+  const { data: recipe, isLoading } = useRecipe(id)
+  const { data: members = [] } = useFamilyMembers()
+  const toggleFav = useToggleFavorite()
+  const del = useDeleteRecipe()
+  const { add: addShopping } = useShoppingMutations()
+  const [editOpen, setEditOpen] = useState(false)
+  const [planOpen, setPlanOpen] = useState(false)
+
+  if (isLoading || !recipe) return <Page title=""><Spinner /></Page>
+
+  const ingredients = (recipe.recipe_ingredients ?? []).slice().sort((a, b) => a.position - b.position)
+  const author = members.find((m) => m.id === recipe.created_by)
+
+  return (
+    <Page
+      title={recipe.name}
+      subtitle={`${t('rcat.' + recipe.category)}${recipe.prep_minutes ? ` · ${recipe.prep_minutes} ${t('recipe.minutes')}` : ''}`}
+      right={
+        <div className="flex gap-1.5">
+          <button onClick={() => navigate(-1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200">
+            <ArrowLeft size={18} />
+          </button>
+          <button onClick={() => setEditOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-cream-200">
+            <Pencil size={17} />
+          </button>
+        </div>
+      }
+    >
+      <Card className="overflow-hidden">
+        {recipe.photo_url ? (
+          <img src={recipe.photo_url} alt="" className="h-48 w-full object-cover" />
+        ) : (
+          <div className="flex h-32 w-full items-center justify-center bg-cream-100 text-5xl">🥣</div>
+        )}
+        <div className="space-y-3 p-4">
+          {recipe.description && <p className="text-sm text-stone-600">{recipe.description}</p>}
+          <div className="flex flex-wrap items-center gap-3 text-xs text-stone-400">
+            {recipe.prep_minutes ? (
+              <span className="flex items-center gap-1"><Clock3 size={13} /> {recipe.prep_minutes} {t('recipe.minutes')}</span>
+            ) : null}
+            <span>{t('recipe.createdOn', { date: fmtDate(recipe.created_at, lang) })}</span>
+            {author && <span>{t('common.by', { name: author.display_name })}</span>}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant={recipe.is_favorite ? 'primary' : 'secondary'}
+              onClick={() => void toggleFav.mutateAsync({ id: recipe.id, value: !recipe.is_favorite })}
+            >
+              <Heart size={15} className={recipe.is_favorite ? 'fill-current' : ''} /> {t('recipe.favorite')}
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setPlanOpen(true)}>
+              <CalendarPlus size={15} /> {t('recipe.addToPlanner')}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={async () => {
+                await addShopping.mutateAsync(
+                  ingredients.map((i) => ({
+                    label: foodName(i.foods, lang),
+                    food_id: i.food_id,
+                    quantity: i.quantity,
+                  })),
+                )
+                toast.show(t('food.addedToShopping'))
+              }}
+            >
+              <ShoppingBasket size={15} /> {t('recipe.addToShopping')}
+            </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={async () => {
+                if (!confirm(t('common.confirmDelete'))) return
+                await del.mutateAsync(recipe.id)
+                navigate('/recipes')
+              }}
+            >
+              <Trash2 size={15} />
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <section>
+        <SectionTitle>{t('recipe.ingredients')}</SectionTitle>
+        {ingredients.length === 0 ? (
+          <Card className="px-4 py-5 text-center text-sm text-stone-400">{t('common.none')}</Card>
+        ) : (
+          <ul className="space-y-1.5">
+            {ingredients.map((i) => (
+              <li key={i.id}>
+                <Link to={'/foods/' + i.food_id}
+                  className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-cream-200">
+                  {i.foods && <FoodAvatar food={i.foods} size={34} />}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-bold text-stone-800">{foodName(i.foods, lang)}</div>
+                    {i.foods && (
+                      <div className="flex items-center gap-1.5 text-xs text-stone-500">
+                        <StatusDot status={i.foods.status} />{t('status.' + i.foods.status)}
+                      </div>
+                    )}
+                  </div>
+                  {i.quantity && <span className="shrink-0 text-xs font-semibold text-stone-500">{i.quantity}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {recipe.instructions && (
+        <section>
+          <SectionTitle>{t('recipe.instructions')}</SectionTitle>
+          <Card className="whitespace-pre-wrap p-4 text-sm leading-relaxed text-stone-700">
+            {recipe.instructions}
+          </Card>
+        </section>
+      )}
+
+      {recipe.notes && (
+        <section>
+          <SectionTitle>{t('recipe.notes')}</SectionTitle>
+          <Card className="whitespace-pre-wrap p-4 text-sm text-stone-600">{recipe.notes}</Card>
+        </section>
+      )}
+
+      <RecipeSheet open={editOpen} onClose={() => setEditOpen(false)} recipe={recipe} />
+      <MealSheet
+        open={planOpen}
+        onClose={() => { setPlanOpen(false); toast.show(t('recipe.addedToPlanner')) }}
+        defaultDate={toISODate(new Date())}
+        defaultRecipeId={recipe.id}
+      />
+    </Page>
+  )
+}
