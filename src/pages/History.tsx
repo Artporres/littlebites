@@ -95,7 +95,7 @@ export function History() {
               <Chip active={minRating === 0} onClick={() => setMinRating(0)}>{t('common.all')}</Chip>
               {[3, 4, 5].map((n) => (
                 <Chip key={n} active={minRating === n} onClick={() => setMinRating(n)}>
-                  {t('history.minRating', { n })}
+                  {n === 5 ? t('history.minRatingTop') : t('history.minRating', { n })}
                 </Chip>
               ))}
               <Chip active={order === 'rating'} onClick={() => setOrder(order === 'rating' ? 'date' : 'rating')}>

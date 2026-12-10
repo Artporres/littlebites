@@ -30,7 +30,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {
-      let s = dicts[lang][key] ?? dicts.en[key] ?? key
+      // Both languages have a plain one/other split, so a `_one` key is enough.
+      const singular = vars?.n === 1 ? key + '_one' : null
+      const pick = (d: Record<string, string>) =>
+        (singular ? d[singular] : undefined) ?? d[key]
+      let s = pick(dicts[lang]) ?? pick(dicts.en) ?? key
       if (vars) {
         for (const [k, v] of Object.entries(vars)) {
           s = s.replaceAll('{' + k + '}', String(v))

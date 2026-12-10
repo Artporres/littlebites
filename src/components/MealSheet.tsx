@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Copy, MoveRight, Trash2 } from 'lucide-react'
-import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useSaveMeal, useSaveRecipe } from '@/data/hooks'
+import { Copy, MoveRight, RotateCcw, Trash2 } from 'lucide-react'
+import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useReopenMeal, useSaveMeal, useSaveRecipe } from '@/data/hooks'
 import type { Meal, MealType } from '@/lib/types'
 import { MEAL_EMOJI, MEAL_TYPES, RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
@@ -26,6 +26,7 @@ export function MealSheet({
   const saveMeal = useSaveMeal()
   const saveRecipe = useSaveRecipe()
   const deleteMeal = useDeleteMeal()
+  const reopen = useReopenMeal()
   const moveCopy = useMoveOrCopyMeal()
 
   const [name, setName] = useState('')
@@ -174,7 +175,7 @@ export function MealSheet({
 
         <FoodSelector value={foods} onChange={setFoods} />
 
-        <div className="space-y-2">
+        {!recipeId && <div className="space-y-2">
           <Checkbox
             checked={asRecipe}
             onChange={setAsRecipe}
@@ -199,7 +200,7 @@ export function MealSheet({
               </Field>
             </div>
           )}
-        </div>
+        </div>}
 
         <Field label={t('meal.prepNotes')}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
@@ -209,6 +210,21 @@ export function MealSheet({
           <span className="mb-1 block text-sm font-semibold text-on-surface-variant">{t('common.photo')}</span>
           <PhotoInput value={photo} onChange={setPhoto} folder="meals" />
         </div>
+
+        {meal?.status === 'completed' && (
+          <Button
+            variant="secondary"
+            className="w-full"
+            onClick={async () => {
+              if (!confirm(t('meal.reopenConfirm'))) return
+              await reopen.mutateAsync(meal.id)
+              toast.show(t('meal.reopenedOk'))
+              onClose()
+            }}
+          >
+            <RotateCcw size={15} /> {t('meal.reopen')}
+          </Button>
+        )}
 
         {meal && (
           <div className="rounded-2xl bg-surface p-3 ring-1 ring-outline-variant">

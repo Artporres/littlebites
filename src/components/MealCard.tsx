@@ -2,7 +2,7 @@ import { Check, Pencil } from 'lucide-react'
 import type { Meal } from '@/lib/types'
 import { MEAL_EMOJI } from '@/lib/constants'
 import { foodName, useI18n } from '@/i18n'
-import { useFamilyMembers } from '@/data/hooks'
+import { useFamilyMembers, useRateMeal } from '@/data/hooks'
 import { Badge, Button, Card, StarRating, cn } from './ui'
 import { StatusDot } from './FoodPicker'
 
@@ -16,6 +16,7 @@ export function MealCard({
 }) {
   const { t, lang } = useI18n()
   const { data: members = [] } = useFamilyMembers()
+  const rate = useRateMeal()
   const done = meal.status === 'completed'
   const items = (meal.meal_items ?? []).filter((i) => i.kind === (done ? 'actual' : 'planned'))
   const author = members.find((m) => m.id === (done ? meal.completed_by : meal.created_by))
@@ -43,11 +44,15 @@ export function MealCard({
             <h3 className="truncate font-display text-title-sm text-on-surface">
               {meal.name || t('meal.' + meal.meal_type)}
             </h3>
-            {meal.rating != null && (
+            {done && (
+              // Rating a plate is an afterthought as often as not, so it stays
+              // available on the card instead of only while logging the meal.
               <StarRating
                 value={meal.rating}
-                size={14}
-                label={t('meal.ratingValue', { n: meal.rating })}
+                size={15}
+                compact
+                onChange={(v) => void rate.mutateAsync({ id: meal.id, rating: v })}
+                label={t('meal.rating')}
               />
             )}
           </div>

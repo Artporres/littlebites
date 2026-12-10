@@ -445,20 +445,86 @@ export function useCompleteMeal() {
   })
 }
 
+/**
+ * Rate a meal that is already recorded. Separate from completing it, so a
+ * plate can be judged later without touching who logged it or what was eaten.
+ */
+export function useRateMeal() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, rating }: { id: string; rating: number | null }) => {
+      const { error } = await supabase.from('meals').update({ rating }).eq('id', id)
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['meals'] })
+      qc.invalidateQueries({ queryKey: ['recipeStats'] })
+    },
+  })
+}
+
+/**
+ * Undo what `touchFood` wrote for one food, from the consumptions that are
+ * left.
+ *
+ * Only the app's own bookkeeping is unwound. `introduced` is the one status
+ * the app sets by itself; `well_tolerated` and `reaction` were a parent's
+ * call, and `useSetFoodStatus` stamps the date they made it. That date is a
+ * diary entry of theirs, not a side effect of a meal, so reopening a meal
+ * must never clear it.
+ */
+async function untouchFood(foodId: string) {
+  const { data: f } = await supabase.from('foods').select('status').eq('id', foodId).single()
+  const status = (f as { status: FoodStatus } | null)?.status
+  const appSet = status === 'introduced'
+
+  const { data } = await supabase.from('consumptions')
+    .select('date').eq('food_id', foodId).order('date')
+  const dates = ((data ?? []) as { date: string }[]).map((c) => c.date)
+
+  if (!dates.length) {
+    // Nothing eaten after all. For a parent-set food there is nothing of
+    // ours left to take back.
+    if (!appSet) return
+    await supabase.from('foods').update({
+      status: 'not_introduced',
+      first_introduced_at: null,
+      last_consumed_at: null,
+      introduced_by: null,
+    }).eq('id', foodId)
+    return
+  }
+  await supabase.from('foods').update({
+    last_consumed_at: dates[dates.length - 1],
+    ...(appSet ? { first_introduced_at: dates[0] } : {}),
+  }).eq('id', foodId)
+}
+
 export function useReopenMeal() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (mealId: string) => {
+      // Which foods to recompute, read before the rows go away.
+      const { data: eaten } = await supabase.from('consumptions')
+        .select('food_id').eq('meal_id', mealId)
+      const foodIds = [...new Set(((eaten ?? []) as { food_id: string }[]).map((c) => c.food_id))]
+
       await supabase.from('consumptions').delete().eq('meal_id', mealId)
       await supabase.from('meal_items').delete().eq('meal_id', mealId).eq('kind', 'actual')
       const { error } = await supabase.from('meals').update({
         status: 'planned', completed_at: null, completed_by: null, rating: null,
       }).eq('id', mealId)
       if (error) throw new Error(error.message)
+
+      // Completing the meal may have marked foods as introduced; it did not
+      // happen after all.
+      for (const id of foodIds) await untouchFood(id)
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['meals'] })
       qc.invalidateQueries({ queryKey: ['consumptions'] })
+      qc.invalidateQueries({ queryKey: ['foods'] })
+      qc.invalidateQueries({ queryKey: ['recipeStats'] })
     },
   })
 }

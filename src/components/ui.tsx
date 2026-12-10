@@ -144,12 +144,14 @@ export function Badge({ children, className }: { children: ReactNode; className?
  * baby and not how a food is tolerated — those live elsewhere on purpose.
  */
 export function StarRating({
-  value, onChange, size = 28, label,
+  value, onChange, size = 28, label, compact = false,
 }: {
   value: number | null
   onChange?: (v: number | null) => void
   size?: number
   label?: string
+  /** Inline on a card rather than on its own line in a form. */
+  compact?: boolean
 }) {
   const readOnly = !onChange
   const stars = [1, 2, 3, 4, 5]
@@ -168,7 +170,7 @@ export function StarRating({
     )
   }
   return (
-    <div className="flex items-center gap-1" role="radiogroup" aria-label={label}>
+    <div className={cn('flex items-center', compact ? '-ml-1' : 'gap-1')} role="radiogroup" aria-label={label}>
       {stars.map((n) => (
         <button
           key={n}
@@ -178,7 +180,10 @@ export function StarRating({
           aria-label={String(n)}
           // Tapping the current score clears it, so a mis-tap is not permanent.
           onClick={() => onChange(value === n ? null : n)}
-          className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 ease-state hover:bg-surface-variant"
+          className={cn(
+            'flex items-center justify-center rounded-full transition-colors duration-150 ease-state hover:bg-surface-variant',
+            compact ? 'h-7 w-7' : 'h-11 w-11',
+          )}
         >
           <Star
             size={size}
