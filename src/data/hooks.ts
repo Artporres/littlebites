@@ -388,6 +388,9 @@ export function useCompleteMeal() {
       meal: Meal
       foods: { food_id: string; quantity?: string | null }[]
       observations?: string | null
+      rating?: number | null
+      /** Set when the meal is being saved as a recipe at the same time. */
+      recipe_id?: string | null
       photo_url?: string | null
       texture?: string | null
       preparation?: string | null
@@ -407,7 +410,9 @@ export function useCompleteMeal() {
         completed_at: new Date().toISOString(),
         completed_by: profile?.id,
         observations: input.observations ?? null,
+        rating: input.rating ?? null,
         photo_url: input.photo_url ?? meal.photo_url ?? null,
+        ...(input.recipe_id ? { recipe_id: input.recipe_id } : {}),
       }).eq('id', meal.id)
       if (upErr) throw new Error(upErr.message)
 
@@ -435,6 +440,7 @@ export function useCompleteMeal() {
       qc.invalidateQueries({ queryKey: ['meals'] })
       qc.invalidateQueries({ queryKey: ['foods'] })
       qc.invalidateQueries({ queryKey: ['consumptions'] })
+      qc.invalidateQueries({ queryKey: ['recipeStats'] })
     },
   })
 }
@@ -446,7 +452,7 @@ export function useReopenMeal() {
       await supabase.from('consumptions').delete().eq('meal_id', mealId)
       await supabase.from('meal_items').delete().eq('meal_id', mealId).eq('kind', 'actual')
       const { error } = await supabase.from('meals').update({
-        status: 'planned', completed_at: null, completed_by: null,
+        status: 'planned', completed_at: null, completed_by: null, rating: null,
       }).eq('id', mealId)
       if (error) throw new Error(error.message)
     },
@@ -588,6 +594,33 @@ export function useSaveRecipe() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['recipes'] })
       qc.invalidateQueries({ queryKey: ['recipe'] })
+    },
+  })
+}
+
+/**
+ * How a recipe has gone: times cooked and the mean of the ratings given.
+ * Meals that were never rated count as cooked but not towards the mean.
+ */
+export function useRecipeStats(recipeId?: string) {
+  return useQuery({
+    queryKey: ['recipeStats', recipeId],
+    enabled: !!recipeId,
+    queryFn: async () => {
+      const res = await supabase.from('meals')
+        .select('rating')
+        .eq('recipe_id', recipeId!)
+        .eq('status', 'completed')
+      if (res.error) throw new Error(res.error.message)
+      const rows = (res.data ?? []) as { rating: number | null }[]
+      const scores = rows.map((r) => r.rating).filter((r): r is number => r != null)
+      return {
+        times: rows.length,
+        rated: scores.length,
+        average: scores.length
+          ? scores.reduce((a, b) => a + b, 0) / scores.length
+          : null,
+      }
     },
   })
 }

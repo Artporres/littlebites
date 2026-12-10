@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Copy, MoveRight, Trash2 } from 'lucide-react'
-import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useSaveMeal } from '@/data/hooks'
+import { useDeleteMeal, useMoveOrCopyMeal, useRecipes, useSaveMeal, useSaveRecipe } from '@/data/hooks'
 import type { Meal, MealType } from '@/lib/types'
-import { MEAL_EMOJI, MEAL_TYPES } from '@/lib/constants'
+import { MEAL_EMOJI, MEAL_TYPES, RECIPE_CATEGORIES } from '@/lib/constants'
 import { useI18n } from '@/i18n'
-import { Button, Chip, Field, Input, Select, Sheet, Textarea } from './ui'
+import { Button, Checkbox, Chip, Field, Input, Select, Sheet, Textarea } from './ui'
 import { FoodSelector } from './FoodPicker'
 import type { PickedFood } from './FoodPicker'
 import { PhotoInput } from './PhotoInput'
@@ -24,6 +24,7 @@ export function MealSheet({
   const toast = useToast()
   const { data: recipes = [] } = useRecipes()
   const saveMeal = useSaveMeal()
+  const saveRecipe = useSaveRecipe()
   const deleteMeal = useDeleteMeal()
   const moveCopy = useMoveOrCopyMeal()
 
@@ -34,6 +35,9 @@ export function MealSheet({
   const [foods, setFoods] = useState<PickedFood[]>([])
   const [notes, setNotes] = useState('')
   const [photo, setPhoto] = useState<string | null>(null)
+  const [asRecipe, setAsRecipe] = useState(false)
+  const [recipeName, setRecipeName] = useState('')
+  const [recipeCategory, setRecipeCategory] = useState('other')
   const [transfer, setTransfer] = useState<null | 'copy' | 'move'>(null)
   const [transferDate, setTransferDate] = useState(defaultDate)
   const [transferType, setTransferType] = useState<MealType>(defaultType ?? 'lunch')
@@ -41,6 +45,8 @@ export function MealSheet({
   useEffect(() => {
     if (!open) return
     setTransfer(null)
+    setAsRecipe(false)
+    setRecipeName('')
     if (meal) {
       setName(meal.name)
       setDate(meal.date)
@@ -55,6 +61,7 @@ export function MealSheet({
       )
       setTransferDate(meal.date)
       setTransferType(meal.meal_type)
+      setRecipeCategory(meal.meal_type)
     } else {
       setDate(defaultDate)
       setType(defaultType ?? 'lunch')
@@ -62,6 +69,7 @@ export function MealSheet({
       setPhoto(null)
       setTransferDate(defaultDate)
       setTransferType(defaultType ?? 'lunch')
+      setRecipeCategory(defaultType ?? 'lunch')
       const r = defaultRecipeId ? recipes.find((x) => x.id === defaultRecipeId) : null
       if (r) {
         setRecipeId(r.id)
@@ -85,16 +93,29 @@ export function MealSheet({
   }
 
   async function submit() {
+    const mealName = name.trim() || t('meal.' + type)
+    // The recipe is created first so the meal can point at it in a single write.
+    let linkedRecipe = recipeId
+    if (asRecipe && foods.length) {
+      linkedRecipe = await saveRecipe.mutateAsync({
+        name: recipeName.trim() || mealName,
+        category: recipeCategory,
+        instructions: notes.trim() || null,
+        photo_url: photo,
+        ingredients: foods,
+      })
+    }
     await saveMeal.mutateAsync({
       id: meal?.id,
       date,
       meal_type: type,
-      name: name.trim() || t('meal.' + type),
+      name: mealName,
       notes: notes.trim() || null,
       photo_url: photo,
-      recipe_id: recipeId,
+      recipe_id: linkedRecipe,
       foods,
     })
+    if (asRecipe && foods.length) toast.show(t('recipe.savedFromMeal'))
     onClose()
   }
 
@@ -117,8 +138,8 @@ export function MealSheet({
               <Trash2 size={16} />
             </Button>
           )}
-          <Button className="flex-1" onClick={() => void submit()} disabled={saveMeal.isPending}>
-            {saveMeal.isPending ? t('common.saving') : t('common.save')}
+          <Button className="flex-1" onClick={() => void submit()} disabled={saveMeal.isPending || saveRecipe.isPending}>
+            {saveMeal.isPending || saveRecipe.isPending ? t('common.saving') : t('common.save')}
           </Button>
         </div>
       }
@@ -152,6 +173,33 @@ export function MealSheet({
         </div>
 
         <FoodSelector value={foods} onChange={setFoods} />
+
+        <div className="space-y-2">
+          <Checkbox
+            checked={asRecipe}
+            onChange={setAsRecipe}
+            label={t('recipe.saveAsRecipe')}
+            hint={foods.length ? t('recipe.saveAsRecipeHint') : t('recipe.saveAsRecipeNeedsFoods')}
+          />
+          {asRecipe && foods.length > 0 && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t('recipe.name')}>
+                <Input
+                  value={recipeName}
+                  onChange={(e) => setRecipeName(e.target.value)}
+                  placeholder={name.trim() || t('meal.' + type)}
+                />
+              </Field>
+              <Field label={t('recipe.category')}>
+                <Select value={recipeCategory} onChange={(e) => setRecipeCategory(e.target.value)}>
+                  {RECIPE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{t('rcat.' + c)}</option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          )}
+        </div>
 
         <Field label={t('meal.prepNotes')}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />

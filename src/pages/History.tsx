@@ -18,6 +18,8 @@ export function History() {
   const [mealType, setMealType] = useState<MealType | 'all'>('all')
   const [category, setCategory] = useState<FoodCategory | 'all'>('all')
   const [foodId, setFoodId] = useState<string>('')
+  const [minRating, setMinRating] = useState<number>(0)
+  const [order, setOrder] = useState<'date' | 'rating'>('date')
   const [showFilters, setShowFilters] = useState(false)
 
   const { data: meals = [], isLoading } = useMeals(from, to, true)
@@ -29,10 +31,16 @@ export function History() {
         const items = (m.meal_items ?? []).filter((i) => i.kind === 'actual')
         if (foodId && !items.some((i) => i.food_id === foodId)) return false
         if (category !== 'all' && !items.some((i) => i.foods?.category === category)) return false
+        if (minRating > 0 && (m.rating ?? 0) < minRating) return false
         return true
       })
-      .sort((a, b) => (b.date + (b.completed_at ?? '')).localeCompare(a.date + (a.completed_at ?? '')))
-  }, [meals, mealType, foodId, category])
+      .sort((a, b) => {
+        if (order === 'rating' && (b.rating ?? 0) !== (a.rating ?? 0)) {
+          return (b.rating ?? 0) - (a.rating ?? 0)
+        }
+        return (b.date + (b.completed_at ?? '')).localeCompare(a.date + (a.completed_at ?? ''))
+      })
+  }, [meals, mealType, foodId, category, minRating, order])
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof list>()
@@ -44,7 +52,7 @@ export function History() {
     return [...map.entries()]
   }, [list])
 
-  const filtersOn = mealType !== 'all' || category !== 'all' || !!foodId
+  const filtersOn = mealType !== 'all' || category !== 'all' || !!foodId || minRating > 0
 
   return (
     <Page
@@ -81,6 +89,21 @@ export function History() {
             </div>
           </div>
 
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-on-surface-variant">{t('meal.rating')}</span>
+            <div className="flex flex-wrap gap-1.5">
+              <Chip active={minRating === 0} onClick={() => setMinRating(0)}>{t('common.all')}</Chip>
+              {[3, 4, 5].map((n) => (
+                <Chip key={n} active={minRating === n} onClick={() => setMinRating(n)}>
+                  {t('history.minRating', { n })}
+                </Chip>
+              ))}
+              <Chip active={order === 'rating'} onClick={() => setOrder(order === 'rating' ? 'date' : 'rating')}>
+                {t('meal.bestFirst')}
+              </Chip>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('history.category')}>
               <Select value={category} onChange={(e) => setCategory(e.target.value as FoodCategory | 'all')}>
@@ -101,7 +124,10 @@ export function History() {
               size="sm"
               variant="ghost"
               className="w-full"
-              onClick={() => { setMealType('all'); setCategory('all'); setFoodId('') }}
+              onClick={() => {
+                setMealType('all'); setCategory('all'); setFoodId('')
+                setMinRating(0); setOrder('date')
+              }}
             >
               {t('history.clearFilters')}
             </Button>
@@ -113,6 +139,10 @@ export function History() {
         <Spinner />
       ) : grouped.length === 0 ? (
         <EmptyState title={t('history.empty')} />
+      ) : order === 'rating' ? (
+        <div className="space-y-2.5">
+          {list.map((m) => <MealCard key={m.id} meal={m} showDate={fmtDayLabel(m.date, lang, t)} />)}
+        </div>
       ) : (
         <div className="space-y-5">
           {grouped.map(([date, items]) => (

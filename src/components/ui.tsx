@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode,
   SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
-import { X } from 'lucide-react'
+import { Check, Star, X } from 'lucide-react'
 
 export function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(' ')
@@ -99,11 +99,94 @@ export function Chip({
   )
 }
 
+export function Checkbox({
+  checked, onChange, label, hint,
+}: {
+  checked: boolean
+  onChange: (v: boolean) => void
+  label: string
+  hint?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex w-full items-start gap-3 rounded-md bg-surface px-3 py-3 text-left ring-1 ring-outline-variant transition-colors duration-150 ease-state hover:bg-surface-variant"
+    >
+      <span
+        className={cn(
+          'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm ring-1 transition-colors duration-150 ease-state',
+          checked ? 'bg-primary text-on-primary ring-primary' : 'bg-surface text-transparent ring-outline-variant',
+        )}
+      >
+        <Check size={15} strokeWidth={3} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] text-on-surface">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs text-on-surface-variant">{hint}</span>}
+      </span>
+    </button>
+  )
+}
+
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', className)}>
       {children}
     </span>
+  )
+}
+
+/**
+ * One to five stars for how a meal turned out. This rates the plate, not the
+ * baby and not how a food is tolerated — those live elsewhere on purpose.
+ */
+export function StarRating({
+  value, onChange, size = 28, label,
+}: {
+  value: number | null
+  onChange?: (v: number | null) => void
+  size?: number
+  label?: string
+}) {
+  const readOnly = !onChange
+  const stars = [1, 2, 3, 4, 5]
+  if (readOnly) {
+    return (
+      <span className="inline-flex items-center gap-0.5" role="img" aria-label={label}>
+        {stars.map((n) => (
+          <Star
+            key={n}
+            size={size}
+            aria-hidden
+            className={cn(n <= (value ?? 0) ? 'fill-secondary text-secondary' : 'text-outline-variant')}
+          />
+        ))}
+      </span>
+    )
+  }
+  return (
+    <div className="flex items-center gap-1" role="radiogroup" aria-label={label}>
+      {stars.map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          aria-label={String(n)}
+          // Tapping the current score clears it, so a mis-tap is not permanent.
+          onClick={() => onChange(value === n ? null : n)}
+          className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 ease-state hover:bg-surface-variant"
+        >
+          <Star
+            size={size}
+            className={cn(n <= (value ?? 0) ? 'fill-secondary text-secondary' : 'text-outline-variant')}
+          />
+        </button>
+      ))}
+    </div>
   )
 }
 

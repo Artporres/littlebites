@@ -4,11 +4,11 @@ import {
   ArrowLeft, CalendarPlus, Clock3, Heart, Pencil, ShoppingBasket, Trash2,
 } from 'lucide-react'
 import {
-  useDeleteRecipe, useFamilyMembers, useRecipe, useShoppingMutations, useToggleFavorite,
+  useDeleteRecipe, useFamilyMembers, useRecipe, useRecipeStats, useShoppingMutations, useToggleFavorite,
 } from '@/data/hooks'
 import { foodName, useI18n } from '@/i18n'
 import { fmtDate, toISODate } from '@/lib/format'
-import { Button, Card, SectionTitle, Spinner } from '@/components/ui'
+import { Button, Card, SectionTitle, Spinner, StarRating } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { FoodAvatar, StatusDot } from '@/components/FoodPicker'
 import { RecipeSheet } from '@/components/RecipeSheet'
@@ -25,6 +25,7 @@ export function RecipeDetail() {
   const toggleFav = useToggleFavorite()
   const del = useDeleteRecipe()
   const { add: addShopping } = useShoppingMutations()
+  const { data: stats } = useRecipeStats(id)
   const [editOpen, setEditOpen] = useState(false)
   const [planOpen, setPlanOpen] = useState(false)
 
@@ -56,6 +57,24 @@ export function RecipeDetail() {
         )}
         <div className="space-y-3 p-4">
           {recipe.description && <p className="text-sm text-on-surface-variant">{recipe.description}</p>}
+          {stats && stats.times > 0 && (
+            <div className="flex items-center gap-3 rounded-md bg-surface-variant px-3 py-2">
+              {stats.average != null ? (
+                <>
+                  <StarRating value={Math.round(stats.average)} size={16} label={t('meal.rating')} />
+                  <span className="text-sm tabular-nums text-on-surface">
+                    {stats.average.toFixed(1)}
+                  </span>
+                </>
+              ) : (
+                <span className="text-sm text-on-surface-variant">{t('meal.ratingNone')}</span>
+              )}
+              <span className="ml-auto text-xs tabular-nums text-on-surface-variant">
+                {t('recipe.timesCooked', { n: stats.times })}
+              </span>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant">
             {recipe.prep_minutes ? (
               <span className="flex items-center gap-1"><Clock3 size={13} /> {recipe.prep_minutes} {t('recipe.minutes')}</span>

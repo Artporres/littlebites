@@ -113,6 +113,7 @@ create table if not exists meals (
   notes text,
   photo_url text,
   observations text,
+  rating smallint check (rating between 1 and 5),
   completed_at timestamptz,
   created_by uuid references profiles(id) on delete set null,
   completed_by uuid references profiles(id) on delete set null,
@@ -238,6 +239,16 @@ drop policy if exists meal_items_all on meal_items;
 create policy meal_items_all on meal_items for all to authenticated
   using (exists (select 1 from meals m where m.id = meal_id and m.family_id = public.my_family_id()))
   with check (exists (select 1 from meals m where m.id = meal_id and m.family_id = public.my_family_id()));
+
+-- ---------- columns added after the first release ----------
+-- `create table if not exists` leaves an existing table alone, so anything added
+-- later needs its own idempotent alter for databases that already exist.
+alter table meals add column if not exists rating smallint;
+do $$
+begin
+  alter table meals add constraint meals_rating_check check (rating between 1 and 5);
+exception when duplicate_object then null;
+end $$;
 
 -- ---------- API privileges ----------
 -- PostgREST talks to the database as `authenticated`; row level security above

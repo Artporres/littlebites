@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { addDays, addWeeks, format, isSameDay, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight, Plus, ShoppingBasket } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ListPlus, Plus, ShoppingBasket } from 'lucide-react'
 import { useMeals } from '@/data/hooks'
 import { foodName, useI18n } from '@/i18n'
 import { fmtDayLabel, locales, toISODate } from '@/lib/format'
@@ -12,6 +12,7 @@ import { MealCard } from '@/components/MealCard'
 import { MealSheet } from '@/components/MealSheet'
 import { CompleteMealSheet } from '@/components/CompleteMealSheet'
 import { ShoppingSheet } from '@/components/ShoppingSheet'
+import { PlanShoppingSheet } from '@/components/PlanShoppingSheet'
 import { StatusDot } from '@/components/FoodPicker'
 
 export function Planner() {
@@ -22,6 +23,7 @@ export function Planner() {
   const [sheet, setSheet] = useState<null | { meal?: Meal; date: string; type?: MealType }>(null)
   const [completing, setCompleting] = useState<Meal | null>(null)
   const [shopping, setShopping] = useState(false)
+  const [toShopping, setToShopping] = useState(false)
 
   const days = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(anchor, i)),
@@ -90,6 +92,10 @@ export function Planner() {
           ))}
         </div>
       </div>
+
+      <Button variant="secondary" className="w-full" onClick={() => setToShopping(true)}>
+        <ListPlus size={17} /> {t('planner.toShopping')}
+      </Button>
 
       {isLoading ? (
         <Spinner />
@@ -228,6 +234,7 @@ export function Planner() {
       />
       <CompleteMealSheet open={!!completing} onClose={() => setCompleting(null)} meal={completing} />
       <ShoppingSheet open={shopping} onClose={() => setShopping(false)} />
+      <PlanShoppingSheet open={toShopping} onClose={() => setToShopping(false)} meals={meals} />
     </Page>
   )
 }

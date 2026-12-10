@@ -91,6 +91,7 @@ export interface Meal {
   notes: string | null
   photo_url: string | null
   observations: string | null
+  rating: number | null
   completed_at: string | null
   created_by: string | null
   completed_by: string | null

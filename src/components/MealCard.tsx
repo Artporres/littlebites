@@ -3,7 +3,7 @@ import type { Meal } from '@/lib/types'
 import { MEAL_EMOJI } from '@/lib/constants'
 import { foodName, useI18n } from '@/i18n'
 import { useFamilyMembers } from '@/data/hooks'
-import { Badge, Button, Card, cn } from './ui'
+import { Badge, Button, Card, StarRating, cn } from './ui'
 import { StatusDot } from './FoodPicker'
 
 export function MealCard({
@@ -43,6 +43,13 @@ export function MealCard({
             <h3 className="truncate font-display text-title-sm text-on-surface">
               {meal.name || t('meal.' + meal.meal_type)}
             </h3>
+            {meal.rating != null && (
+              <StarRating
+                value={meal.rating}
+                size={14}
+                label={t('meal.ratingValue', { n: meal.rating })}
+              />
+            )}
           </div>
           {onEdit && (
             <button onClick={() => onEdit(meal)} className="rounded-full p-1.5 text-on-surface-variant hover:bg-surface-variant">
