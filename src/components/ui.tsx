@@ -2,6 +2,9 @@ import { useEffect } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode,
   SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { Check, Star, X } from 'lucide-react'
+import { MEAL_EMOJI } from '@/lib/constants'
+import { pictureFor } from '@/lib/images'
+import type { MealType } from '@/lib/types'
 
 export function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(' ')
@@ -128,6 +131,51 @@ export function Checkbox({
         {hint && <span className="mt-0.5 block text-xs text-on-surface-variant">{hint}</span>}
       </span>
     </button>
+  )
+}
+
+/**
+ * The mark for a kind of meal: the picture that ships with the app if there is
+ * one for it, otherwise the emoji we have always used. At this size a picture
+ * has to read as a symbol, so either may be the better answer and the folder
+ * decides.
+ */
+export function MealIcon({ type, size = 18 }: { type: MealType; size?: number }) {
+  const src = pictureFor('meal', type)
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        style={{ width: size * 1.3, height: size * 1.3 }}
+        className="shrink-0 rounded-sm object-cover"
+      />
+    )
+  }
+  return <span style={{ fontSize: size }} className="leading-none">{MEAL_EMOJI[type]}</span>
+}
+
+/**
+ * What a recipe shows before anyone has photographed it: the picture for its
+ * kind if we have one, else the bowl we have always drawn.
+ */
+export function RecipeCover({
+  category, className, big = false,
+}: {
+  category: string
+  className?: string
+  big?: boolean
+}) {
+  const src = pictureFor('recipe', category) ?? pictureFor('recipe', 'other')
+  if (src) return <img src={src} alt="" className={cn('w-full object-cover', className)} />
+  return (
+    <div className={cn(
+      'flex w-full items-center justify-center bg-surface-variant',
+      big ? 'text-5xl' : 'text-3xl',
+      className,
+    )}>
+      🥣
+    </div>
   )
 }
 

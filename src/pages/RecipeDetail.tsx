@@ -8,7 +8,7 @@ import {
 } from '@/data/hooks'
 import { foodName, useI18n } from '@/i18n'
 import { fmtDate, toISODate } from '@/lib/format'
-import { Button, Card, SectionTitle, Spinner, StarRating } from '@/components/ui'
+import { Button, Card, RecipeCover, SectionTitle, Spinner, StarRating } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { FoodAvatar, StatusDot } from '@/components/FoodPicker'
 import { RecipeSheet } from '@/components/RecipeSheet'
@@ -53,7 +53,7 @@ export function RecipeDetail() {
         {recipe.photo_url ? (
           <img src={recipe.photo_url} alt="" className="h-48 w-full object-cover" />
         ) : (
-          <div className="flex h-32 w-full items-center justify-center bg-surface-variant text-5xl">🥣</div>
+          <RecipeCover category={recipe.category} className="h-32" big />
         )}
         <div className="space-y-3 p-4">
           {recipe.description && <p className="text-sm text-on-surface-variant">{recipe.description}</p>}

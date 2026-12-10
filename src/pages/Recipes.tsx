@@ -4,7 +4,7 @@ import { Clock3, Heart, Plus, Search } from 'lucide-react'
 import { useRecipes } from '@/data/hooks'
 import { useI18n } from '@/i18n'
 import { RECIPE_CATEGORIES } from '@/lib/constants'
-import { Button, Card, Chip, EmptyState, Input, Spinner, cn } from '@/components/ui'
+import { Button, Card, Chip, EmptyState, Input, RecipeCover, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { RecipeSheet } from '@/components/RecipeSheet'
 
@@ -72,7 +72,7 @@ export function Recipes() {
                 {r.photo_url ? (
                   <img src={r.photo_url} alt="" className="h-28 w-full object-cover" />
                 ) : (
-                  <div className="flex h-28 w-full items-center justify-center bg-surface-variant text-3xl">🥣</div>
+                  <RecipeCover category={r.category} className="h-28" />
                 )}
                 <div className="p-2.5">
                   <div className="flex items-start gap-1">

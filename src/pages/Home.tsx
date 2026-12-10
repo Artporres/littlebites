@@ -6,9 +6,9 @@ import { useBaby, useFoods, useMeals, useShoppingList } from '@/data/hooks'
 import { useAuth } from '@/state/AuthProvider'
 import { foodName, useI18n } from '@/i18n'
 import { ageInMonths, fmtDate, fmtDayLabel, toISODate } from '@/lib/format'
-import { MEAL_EMOJI, MEAL_TYPES, STATUS_CLASS } from '@/lib/constants'
+import { MEAL_TYPES, STATUS_CLASS } from '@/lib/constants'
 import type { Meal, MealType } from '@/lib/types'
-import { Badge, Button, Card, SectionTitle, Spinner, cn } from '@/components/ui'
+import { Badge, Button, Card, MealIcon, SectionTitle, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { MealCard } from '@/components/MealCard'
 import { MealSheet } from '@/components/MealSheet'
@@ -185,7 +185,7 @@ export function Home() {
                     onClick={() => setSheet({ type })}
                     className="flex w-full items-center gap-3 rounded-lg border border-dashed border-outline-variant bg-surface/50 px-4 py-3 text-left transition-colors duration-150 ease-state hover:bg-surface"
                   >
-                    <span className="text-lg">{MEAL_EMOJI[type]}</span>
+                    <MealIcon type={type} />
                     <span className="flex-1 text-sm font-medium text-on-surface-variant">{t('meal.' + type)}</span>
                     <Plus size={18} className="text-muted" />
                   </button>

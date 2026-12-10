@@ -4,9 +4,9 @@ import { ChevronLeft, ChevronRight, ListPlus, Plus, ShoppingBasket } from 'lucid
 import { useMeals } from '@/data/hooks'
 import { foodName, useI18n } from '@/i18n'
 import { fmtDayLabel, locales, toISODate } from '@/lib/format'
-import { MEAL_EMOJI, MEAL_TYPES } from '@/lib/constants'
+import { MEAL_TYPES } from '@/lib/constants'
 import type { Meal, MealType } from '@/lib/types'
-import { Button, Card, Spinner, cn } from '@/components/ui'
+import { Button, Card, MealIcon, Spinner, cn } from '@/components/ui'
 import { Page } from '@/components/Layout'
 import { MealCard } from '@/components/MealCard'
 import { MealSheet } from '@/components/MealSheet'
@@ -135,7 +135,7 @@ export function Planner() {
                             : 'border-dashed bg-surface ring-outline-variant',
                         )}
                       >
-                        <span>{MEAL_EMOJI[type]}</span>
+                        <MealIcon type={type} size={15} />
                         <span className={cn('min-w-0 flex-1 truncate font-semibold',
                           m ? 'text-on-surface' : 'text-muted')}>
                           {m ? (m.name || t('meal.' + type)) : t('planner.empty')}
@@ -185,7 +185,7 @@ export function Planner() {
                     onClick={() => setSheet({ date: selected, type })}
                     className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-outline-variant bg-surface/50 px-3 py-3 text-left"
                   >
-                    <span className="text-lg">{MEAL_EMOJI[type]}</span>
+                    <MealIcon type={type} />
                     <span className="flex-1 text-sm font-semibold text-on-surface-variant">{t('meal.' + type)}</span>
                     <Plus size={18} className="text-muted" />
                   </button>

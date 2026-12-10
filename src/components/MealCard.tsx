@@ -1,9 +1,8 @@
 import { Check, Pencil } from 'lucide-react'
 import type { Meal } from '@/lib/types'
-import { MEAL_EMOJI } from '@/lib/constants'
 import { foodName, useI18n } from '@/i18n'
 import { useFamilyMembers, useRateMeal } from '@/data/hooks'
-import { Badge, Button, Card, StarRating, cn } from './ui'
+import { Badge, Button, Card, MealIcon, StarRating, cn } from './ui'
 import { StatusDot } from './FoodPicker'
 
 export function MealCard({
@@ -28,7 +27,7 @@ export function MealCard({
       )}
       <div className="p-3">
         <div className="flex items-start gap-2">
-          <span className="text-lg leading-6">{MEAL_EMOJI[meal.meal_type]}</span>
+          <MealIcon type={meal.meal_type} size={18} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-medium text-on-surface-variant">

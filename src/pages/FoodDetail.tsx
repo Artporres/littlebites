@@ -19,6 +19,7 @@ import { Page } from '@/components/Layout'
 import { FoodAvatar, StatusBadge } from '@/components/FoodPicker'
 import { FoodSheet } from '@/components/FoodSheet'
 import { PhotoInput } from '@/components/PhotoInput'
+import { pictureFor } from '@/lib/images'
 import { useToast } from '@/components/Toast'
 
 export function FoodDetail() {
@@ -48,6 +49,10 @@ export function FoodDetail() {
 
   if (isLoading || !food) return <Page title=""><Spinner /></Page>
 
+  // The wide header only earns its space with a picture of this very food:
+  // the group picture would say nothing here.
+  const hero = food.image_url ?? pictureFor('food', food.name_en)
+
   return (
     <Page
       title={foodName(food, lang)}
@@ -64,10 +69,10 @@ export function FoodDetail() {
       }
     >
       <Card className="overflow-hidden">
-        {food.image_url && <img src={food.image_url} alt="" className="h-40 w-full object-cover" />}
+        {hero && <img src={hero} alt="" className="h-40 w-full object-cover" />}
         <div className="space-y-3 p-4">
           <div className="flex items-center gap-3">
-            {!food.image_url && <FoodAvatar food={food} size={48} />}
+            {!hero && <FoodAvatar food={food} size={48} />}
             <div className="min-w-0 flex-1">
               <StatusBadge status={food.status} />
               {food.description && <p className="mt-1.5 text-sm text-on-surface-variant">{food.description}</p>}
