@@ -6,13 +6,14 @@ vale la pena currárselas:
 
 | Grupo | Dónde sale | Tamaño real | ¿Merece la pena? |
 | --- | --- | --- | --- |
-| 7 portadas de receta | Cabecera de cada receta | ~340 × 112 px, apaisada | **Sí.** Es la más visible de las tres. |
+| 4 portadas de receta | Cabecera de cada receta | ~340 × 112 px, apaisada | **Sí.** Es la más visible de las tres. |
 | 4 tipos de comida | Junto a «Desayuno», «Comida»… | **~23 px**, diminuta | Dudoso: a ese tamaño casi no se lee. |
 | 9 categorías | Solo como recambio | 36 px | Opcional: hoy no se ve nunca. |
 
-Son 20 imágenes, no 16: las portadas son **una por cada categoría de receta**, y el
-desplegable de «Añadir receta» tiene siete, no tres. Sin su portada, una receta de
-desayuno tira de la imagen de «Otras».
+Quedan 17. Las portadas son **una por cada categoría de receta**, y el desplegable de
+«Añadir receta» tiene siete: purés, para coger con la mano y otras ya están hechas, así
+que faltan cuatro. Mientras tanto, las recetas de desayuno, comida y cena enseñan todas
+la misma imagen, la de «Otras», que es el recambio.
 
 Lo de las categorías merece explicación: esa imagen solo aparece cuando un alimento
 **no** tiene foto propia. Como los 79 del catálogo ya la tienen, hoy no se vería
@@ -23,11 +24,12 @@ a qué corresponde.
 
 ---
 
-## Bloque A — las 7 portadas de receta (las que más se ven)
+## Bloque A — las 4 portadas de receta que faltan
 
-Una por cada categoría del desplegable de «Añadir receta».
+Purés, para coger con la mano y otras ya están hechas. Faltan las cuatro que comparten
+nombre con las horas del día.
 
-> Necesito 7 imágenes de cabecera para las recetas de una app de alimentación
+> Necesito 4 imágenes de cabecera para las recetas de una app de alimentación
 > infantil. Escribe debajo de cada una a cuál corresponde.
 >
 > - Fotografía realista, cenital (desde arriba).
@@ -43,12 +45,9 @@ Una por cada categoría del desplegable de «Añadir receta».
 > 2. **Comida** — un plato con verdura cocida, un poco de pollo desmenuzado y arroz.
 > 3. **Cena** — un cuenco de crema de verduras suave, de color claro.
 > 4. **Merienda** — fruta blanda en trozos y un cuenco pequeño de yogur natural.
-> 5. **Purés** — un cuenco con puré naranja, liso y cremoso, y una cuchara al lado.
-> 6. **Para coger con la mano** — un plato con bastoncitos de verdura cocida y trozos
->    blandos de fruta, del tamaño de un dedo, bien separados.
-> 7. **Otras** — un cuenco con una comida casera sencilla que no sea ninguna de las
->    anteriores, tipo pasta pequeña con verdura. Es la que se usa de recambio cuando
->    una receta no tiene portada propia, así que conviene que sea la más neutra.
+>
+> Las cuatro han de distinguirse entre sí de un vistazo: que no se parezcan ni en el
+> color ni en el recipiente.
 
 ---
 
@@ -98,7 +97,7 @@ Se sueltan en `src/assets/` y la app los recoge sola, sin tocar código:
 
 | Imagen | Carpeta | Nombre |
 | --- | --- | --- |
-| Portada de receta | `src/assets/recipes/` | `breakfast.webp`, `lunch.webp`, `dinner.webp`, `snack.webp`, `puree.webp`, `finger-food.webp`, `other.webp` |
+| Portada de receta | `src/assets/recipes/` | `breakfast.webp`, `lunch.webp`, `dinner.webp`, `snack.webp` (faltan) · `puree.webp`, `finger-food.webp`, `other.webp` (hechas) |
 | Tipo de comida | `src/assets/meals/` | `breakfast.webp`, `lunch.webp`, `snack.webp`, `dinner.webp` |
 | Categoría | `src/assets/cats/` | `fruits.webp`, `vegetables.webp`, `grains.webp`, `meat.webp`, `fish.webp`, `eggs.webp`, `legumes.webp`, `dairy.webp`, `other.webp` |
 | Alimento | `src/assets/foods/` | el nombre **en inglés** del catálogo, en minúsculas y con guiones |
