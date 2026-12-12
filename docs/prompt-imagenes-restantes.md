@@ -1,64 +1,82 @@
 # Prompt para las imágenes que faltan
 
-Dos encargos independientes. **Manda cada bloque en un mensaje distinto** y espera a
-que termine antes de pedir el siguiente: el modelo pierde el contexto si se le
-acumulan listas largas, y entonces empieza a inventar alimentos.
+Los 79 alimentos ya tienen foto. Lo que queda son 16 imágenes que no son alimentos,
+y conviene saber **dónde sale cada una y a qué tamaño**, porque de eso depende cuánto
+vale la pena currárselas:
 
-Pídele además que **escriba debajo de cada imagen el nombre del alimento**. Así, si
-vuelve a cambiar el orden, se sabe cuál es cada una sin adivinarlo.
+| Grupo | Dónde sale | Tamaño real | ¿Merece la pena? |
+| --- | --- | --- | --- |
+| 3 portadas de receta | Cabecera de cada receta | ~340 × 112 px, apaisada | **Sí.** Es la más visible de las tres. |
+| 4 tipos de comida | Junto a «Desayuno», «Comida»… | **~23 px**, diminuta | Dudoso: a ese tamaño casi no se lee. |
+| 9 categorías | Solo como recambio | 36 px | Opcional: hoy no se ve nunca. |
 
----
+Lo de las categorías merece explicación: esa imagen solo aparece cuando un alimento
+**no** tiene foto propia. Como los 79 del catálogo ya la tienen, hoy no se vería
+ninguna. Solo saldría en los alimentos que creéis vosotros a mano y dejéis sin foto.
 
-## Bloque 1 — los 7 alimentos que faltan
-
-> Necesito 7 fotografías de producto para una app de alimentación infantil.
-> Genera **una sola imagen por alimento** y **escribe debajo de cada una el nombre
-> del alimento** al que corresponde. No añadas ningún alimento que no esté en la
-> lista, ni variedades del mismo (nada de "arroz basmati" si pido "arroz").
->
-> **Estilo, idéntico en las siete:**
-> - Fotografía realista de producto, cenital ligeramente inclinada (unos 45°).
-> - Formato cuadrado 1:1, 1024 × 1024 px.
-> - Fondo liso color crema **#FAF8F3**, sin textura, sin degradados.
-> - Luz natural suave y difusa, sombra propia muy tenue bajo el alimento.
-> - El alimento **centrado**, ocupando el 60–70 % del encuadre, con aire alrededor.
->   Importante: la app recorta la misma imagen a una banda apaisada, así que nada
->   relevante debe tocar los bordes.
-> - Alimento crudo o en su estado natural de compra, tal cual se reconoce.
-> - Sin manos, sin texto, sin logotipos, sin etiquetas de marca, sin utensilios
->   salvo los que indico, sin decoración ni elementos de atrezo.
->
-> **Los 7 alimentos:**
-> 1. **Tofu** — un bloque de tofu firme entero y, al lado, un par de dados cortados.
-> 2. **Queso curado** — una cuña de queso curado y dos o tres lonchas finas delante.
-> 3. **Leche de vaca** — un vaso de cristal transparente lleno de leche.
-> 4. **Mantequilla** — una pastilla de mantequilla y una porción cortada al lado.
-> 5. **Crema de almendra** — un cuenco pequeño de cerámica blanca con crema de
->    almendra (la pasta, no las almendras enteras) y tres o cuatro almendras sueltas
->    al lado del cuenco.
-> 6. **Hierbas aromáticas** — un manojo pequeño de hierbas frescas, perejil y
->    albahaca, con las hojas bien visibles.
-> 7. **Canela** — dos o tres ramas de canela y un montoncito de canela molida.
+Manda **cada bloque en un mensaje aparte** y pídele que escriba debajo de cada imagen
+a qué corresponde.
 
 ---
 
-## Bloque 2 — las 16 imágenes que no son alimentos
+## Bloque A — las 3 portadas de receta (las que más se ven)
 
-Mismo estilo que el bloque 1 (cuadrado 1:1, 1024 px, fondo **#FAF8F3**, luz suave,
-sin texto ni manos), con una diferencia: aquí **no** hay que fotografiar un alimento
-suelto, sino una escena que represente la idea.
+> Necesito 3 imágenes de cabecera para las recetas de una app de alimentación
+> infantil. Escribe debajo de cada una a cuál corresponde.
+>
+> - Fotografía realista, cenital (desde arriba).
+> - Formato **apaisado 16:9**, 1920 × 1080 px.
+> - Fondo liso color crema **#FAF8F3**, luz natural suave, sombras tenues.
+> - La app recorta la imagen a una banda aún más estrecha: deja el motivo
+>   **centrado** y sin nada importante cerca del borde superior ni del inferior.
+> - Sin texto, sin manos, sin logotipos, sin bebés ni personas.
+>
+> 1. **Puré** — un cuenco infantil con puré de verdura naranja, liso y cremoso, y una
+>    cuchara pequeña al lado.
+> 2. **Para coger con la mano** — un plato con bastoncitos de verdura cocida y trozos
+>    blandos de fruta, del tamaño de un dedo, bien separados.
+> 3. **Plato preparado** — un cuenco con una comida casera sencilla, tipo arroz con
+>    verdura y un poco de pollo desmenuzado.
 
-> **4 tipos de comida** (una imagen cada uno, con el nombre debajo):
-> desayuno, comida, merienda, cena. Un plato o cuenco infantil visto desde arriba con
-> comida propia de ese momento del día, sencilla y reconocible.
+---
+
+## Bloque B — los 4 tipos de comida (salen muy pequeñas)
+
+> Necesito 4 iconos fotográficos para una app de alimentación infantil. Se ven a
+> **24 píxeles**, así que han de leerse a tamaño de sello: un solo objeto grande y
+> centrado, silueta clara, color fuerte, y **ningún detalle pequeño**.
+> Escribe debajo de cada una a cuál corresponde.
 >
-> **3 portadas de receta:** puré, trozos para coger con la mano, y una tercera
-> genérica de plato preparado. Formato **apaisado 16:9**, no cuadrado, porque van de
-> cabecera.
+> - Fotografía realista, cenital, cuadrada 1:1, 1024 × 1024 px.
+> - Fondo liso crema **#FAF8F3**. El objeto ocupa el 80 % del encuadre.
+> - Sin texto, sin manos, sin cubiertos salvo que lo indique.
 >
-> **9 categorías de alimento** (una por grupo, con el nombre debajo): frutas,
-> verduras, cereales y granos, carne, pescado, huevos, legumbres, lácteos, y otros
-> alimentos. Un bodegón pequeño con tres o cuatro piezas representativas del grupo.
+> 1. **Desayuno** — un cuenco blanco con papilla clara y media fresa encima.
+> 2. **Comida** — un plato hondo blanco con puré naranja.
+> 3. **Merienda** — media pieza de fruta, manzana o pera, de cara al objetivo.
+> 4. **Cena** — un cuenco blanco con crema de verdura verde.
+
+---
+
+## Bloque C — las 9 categorías (opcional)
+
+> Necesito 9 bodegones pequeños para los grupos de alimentos de una app infantil.
+> Escribe debajo de cada uno a qué grupo corresponde.
+>
+> - Fotografía realista, cenital, cuadrada 1:1, 1024 × 1024 px.
+> - Fondo liso crema **#FAF8F3**, luz suave, sin texto ni manos.
+> - **Tres o cuatro piezas** del grupo, agrupadas en el centro, nada más.
+>
+> 1. **Frutas** — manzana, plátano y fresas.
+> 2. **Verduras** — zanahoria, brócoli y calabacín.
+> 3. **Cereales y granos** — un cuenco de arroz, otro de avena y una rebanada de pan.
+> 4. **Carne** — un filete, una pechuga y una chuleta, crudos.
+> 5. **Pescado** — dos lomos de pescado blanco y uno de salmón, crudos.
+> 6. **Huevos** — dos huevos enteros y uno abierto en su cáscara.
+> 7. **Legumbres** — tres montoncitos: lentejas, garbanzos y alubias blancas.
+> 8. **Lácteos** — un vaso de leche, un cuenco de yogur y una cuña de queso.
+> 9. **Otros alimentos** — una aceitera, unas ramas de canela y un cuenco de crema de
+>    frutos secos.
 
 ---
 
@@ -68,14 +86,11 @@ Se sueltan en `src/assets/` y la app los recoge sola, sin tocar código:
 
 | Imagen | Carpeta | Nombre |
 | --- | --- | --- |
-| Alimento | `src/assets/foods/` | el nombre **en inglés** del catálogo, en minúsculas y con guiones: `cured-cheese.webp` |
-| Tipo de comida | `src/assets/meals/` | `breakfast.webp`, `lunch.webp`, `snack.webp`, `dinner.webp` |
 | Portada de receta | `src/assets/recipes/` | `puree.webp`, `finger-food.webp`, `other.webp` |
+| Tipo de comida | `src/assets/meals/` | `breakfast.webp`, `lunch.webp`, `snack.webp`, `dinner.webp` |
 | Categoría | `src/assets/cats/` | `fruits.webp`, `vegetables.webp`, `grains.webp`, `meat.webp`, `fish.webp`, `eggs.webp`, `legumes.webp`, `dairy.webp`, `other.webp` |
+| Alimento | `src/assets/foods/` | el nombre **en inglés** del catálogo, en minúsculas y con guiones |
 
-Los nombres de archivo de los 7 que faltan son: `soy-tofu`, `cured-cheese`,
-`cow-milk`, `butter`, `almond-butter`, `herbs`, `cinnamon`.
-
-Las fotos llegan en JPG y se convierten a WebP de 800 × 800 antes de entrar al
-repositorio; ver `docs/prompt-imagenes.md` para el detalle de la conversión y de por
-qué viven en `src/assets` y no en `public/`.
+Las fotos llegan en JPG y se convierten a WebP antes de entrar al repositorio: 800 ×
+800 las cuadradas, 1600 × 900 las portadas. Ver `docs/prompt-imagenes.md` para el
+detalle de la conversión y de por qué viven en `src/assets` y no en `public/`.
