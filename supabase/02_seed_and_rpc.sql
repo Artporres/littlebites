@@ -86,13 +86,21 @@ begin
   (p_family,'Cured cheese','Queso curado','dairy','Usually high in salt, small amounts.','{calcium,common_allergen}'),
   (p_family,'Cow milk','Leche de vaca','dairy','As an ingredient before 12 months.','{calcium,protein,common_allergen}'),
   (p_family,'Butter','Mantequilla','dairy','A little for cooking.','{healthy_fats,common_allergen}'),
+  (p_family,'Kefir','Kéfir','dairy','Plain and unsweetened.','{calcium,protein,common_allergen}'),
   -- other
   (p_family,'Olive oil','Aceite de oliva','other','A drizzle adds energy to purees.','{healthy_fats}'),
   (p_family,'Tahini','Tahini','other','Thin it well before serving.','{healthy_fats,calcium,common_allergen}'),
   (p_family,'Almond butter','Crema de almendra','other','Smooth and thinned only.','{healthy_fats,common_allergen}'),
   (p_family,'Water','Agua','other','Offer in an open cup with meals.','{}'),
   (p_family,'Herbs','Hierbas aromáticas','other','Flavour without salt.','{}'),
-  (p_family,'Cinnamon','Canela','other','A pinch for porridge or fruit.','{}')
+  (p_family,'Cinnamon','Canela','other','A pinch for porridge or fruit.','{}'),
+  -- nuts and seeds: all of them ground or as a thinned cream
+  (p_family,'Almond','Almendra','other','Ground or as thinned cream, never whole.','{healthy_fats,common_allergen,choking_risk}'),
+  (p_family,'Walnut','Nuez','other','Ground into porridge, never whole.','{healthy_fats,omega3,common_allergen,choking_risk}'),
+  (p_family,'Sunflower seeds','Pipas de girasol','other','Ground, never whole.','{healthy_fats,choking_risk}'),
+  (p_family,'Chia seeds','Semillas de chía','other','Soak them until they swell.','{fiber,omega3}'),
+  (p_family,'Flax seeds','Semillas de lino','other','Ground, so the seed is of any use.','{fiber,omega3}'),
+  (p_family,'Honey','Miel','other','Not before 12 months.','{}')
   on conflict (family_id, lower(name_en)) do nothing;
 end $$;
 
