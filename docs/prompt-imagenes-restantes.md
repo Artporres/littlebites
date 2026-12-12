@@ -1,19 +1,13 @@
 # Prompt para las imágenes que faltan
 
-Los 79 alimentos ya tienen foto. Lo que queda son 16 imágenes que no son alimentos,
-y conviene saber **dónde sale cada una y a qué tamaño**, porque de eso depende cuánto
-vale la pena currárselas:
+Los 79 alimentos ya tienen su foto, y las 7 portadas de receta también. Lo que queda
+son 13 imágenes, y conviene saber **dónde sale cada una y a qué tamaño**, porque de eso
+depende cuánto vale la pena currárselas:
 
 | Grupo | Dónde sale | Tamaño real | ¿Merece la pena? |
 | --- | --- | --- | --- |
-| 4 portadas de receta | Cabecera de cada receta | ~340 × 112 px, apaisada | **Sí.** Es la más visible de las tres. |
 | 4 tipos de comida | Junto a «Desayuno», «Comida»… | **~23 px**, diminuta | Dudoso: a ese tamaño casi no se lee. |
 | 9 categorías | Solo como recambio | 36 px | Opcional: hoy no se ve nunca. |
-
-Quedan 17. Las portadas son **una por cada categoría de receta**, y el desplegable de
-«Añadir receta» tiene siete: purés, para coger con la mano y otras ya están hechas, así
-que faltan cuatro. Mientras tanto, las recetas de desayuno, comida y cena enseñan todas
-la misma imagen, la de «Otras», que es el recambio.
 
 Lo de las categorías merece explicación: esa imagen solo aparece cuando un alimento
 **no** tiene foto propia. Como los 79 del catálogo ya la tienen, hoy no se vería
@@ -24,34 +18,7 @@ a qué corresponde.
 
 ---
 
-## Bloque A — las 4 portadas de receta que faltan
-
-Purés, para coger con la mano y otras ya están hechas. Faltan las cuatro que comparten
-nombre con las horas del día.
-
-> Necesito 4 imágenes de cabecera para las recetas de una app de alimentación
-> infantil. Escribe debajo de cada una a cuál corresponde.
->
-> - Fotografía realista, cenital (desde arriba).
-> - Formato **apaisado 16:9**, 1920 × 1080 px.
-> - Fondo liso color crema **#FAF8F3**, luz natural suave, sombras tenues.
-> - La app recorta la imagen a una banda aún más estrecha: deja el motivo
->   **centrado** y sin nada importante cerca del borde superior ni del inferior.
-> - Sin texto, sin manos, sin logotipos, sin bebés ni personas.
-> - Comida casera y sencilla, de bebé de seis meses en adelante, en vajilla infantil
->   lisa y blanca.
->
-> 1. **Desayuno** — un cuenco de papilla de avena con fruta blanda encima.
-> 2. **Comida** — un plato con verdura cocida, un poco de pollo desmenuzado y arroz.
-> 3. **Cena** — un cuenco de crema de verduras suave, de color claro.
-> 4. **Merienda** — fruta blanda en trozos y un cuenco pequeño de yogur natural.
->
-> Las cuatro han de distinguirse entre sí de un vistazo: que no se parezcan ni en el
-> color ni en el recipiente.
-
----
-
-## Bloque B — los 4 tipos de comida (salen muy pequeñas)
+## Bloque A — los 4 tipos de comida (salen muy pequeñas)
 
 > Necesito 4 iconos fotográficos para una app de alimentación infantil. Se ven a
 > **24 píxeles**, así que han de leerse a tamaño de sello: un solo objeto grande y
@@ -69,7 +36,7 @@ nombre con las horas del día.
 
 ---
 
-## Bloque C — las 9 categorías (opcional)
+## Bloque B — las 9 categorías (opcional)
 
 > Necesito 9 bodegones pequeños para los grupos de alimentos de una app infantil.
 > Escribe debajo de cada uno a qué grupo corresponde.
@@ -97,7 +64,7 @@ Se sueltan en `src/assets/` y la app los recoge sola, sin tocar código:
 
 | Imagen | Carpeta | Nombre |
 | --- | --- | --- |
-| Portada de receta | `src/assets/recipes/` | `breakfast.webp`, `lunch.webp`, `dinner.webp`, `snack.webp` (faltan) · `puree.webp`, `finger-food.webp`, `other.webp` (hechas) |
+| Portada de receta | `src/assets/recipes/` | `breakfast.webp`, `lunch.webp`, `dinner.webp`, `snack.webp`, `puree.webp`, `finger-food.webp`, `other.webp` — **hechas** |
 | Tipo de comida | `src/assets/meals/` | `breakfast.webp`, `lunch.webp`, `snack.webp`, `dinner.webp` |
 | Categoría | `src/assets/cats/` | `fruits.webp`, `vegetables.webp`, `grains.webp`, `meat.webp`, `fish.webp`, `eggs.webp`, `legumes.webp`, `dairy.webp`, `other.webp` |
 | Alimento | `src/assets/foods/` | el nombre **en inglés** del catálogo, en minúsculas y con guiones |
